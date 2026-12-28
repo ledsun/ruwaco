@@ -1,0 +1,20 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    csv (3.4.0)
+    toml-rb (6.1.0)
+
+PLATFORMS
+  ruby
+  x86_64-linux
+
+DEPENDENCIES
+  csv
+  toml-rb
+
+CHECKSUMS
+  csv (3.4.0) sha256=b5f6653536dc787c8c8b9fe10ca6b8b9d2a8382ff93ee147662b3a085c7a21b2
+  toml-rb (6.1.0) sha256=73a23b839e3e4d0d5f6b4ca6cdf39934cfe4808b2165d08229520370cc153180
+
+BUNDLED WITH
+  4.1.4

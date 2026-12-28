@@ -1,0 +1,131 @@
+require "bundler"
+require "digest"
+require "fileutils"
+require "json"
+require "open3"
+require "tmpdir"
+require "toml-rb"
+
+ROOT = File.expand_path("..", __dir__)
+Dir.chdir(ROOT)
+WORK = "#{ROOT}/.work"
+FileUtils.mkdir_p(WORK)
+MINOR = "4.1"
+ENVIRONMENTS = TomlRB.load_file("#{MINOR}/environments.toml")
+
+def command(stage, *args, dir: ROOT, env: {}, seconds: 300)
+  puts "== #{stage}"
+  output, status = Open3.capture2e(env, "timeout", "-k", "5", seconds.to_s, *args, chdir: dir)
+  puts output
+  return output if status.success?
+  return nil if stage == "wasm" && status.exitstatus == 1 && output.lines.last&.strip == "RUWACO_EXIT=1"
+
+  abort "#{stage} failed (#{status})"
+end
+
+def prepare(config, temp)
+  c = config
+  abort "Wrong host Ruby" unless RUBY_VERSION == c.fetch("ruby") && RUBY_PLATFORM == c.fetch("host")
+  abort "Wrong Bundler" unless Bundler::VERSION == c.fetch("bundler")
+  version = command("runtime", c.fetch("runtime"), "--version")
+  abort "Wrong runtime" unless version.split.take(2) == c.values_at("runtime", "version")
+
+  archive = "#{WORK}/#{c.fetch("sha256")}.tar.gz"
+  unless File.file?(archive)
+    url = "https://github.com/ruby/ruby.wasm/releases/download/#{c.fetch("ruby_wasm")}/ruby-#{MINOR}-#{c.fetch("target")}-#{c.fetch("profile")}.tar.gz"
+    command("download", "curl", "-fsSL", "--retry", "3", url, "-o", "#{temp}/ruby.tar.gz")
+    abort "Download checksum mismatch" unless Digest::SHA256.file("#{temp}/ruby.tar.gz").hexdigest == c.fetch("sha256")
+    FileUtils.mv("#{temp}/ruby.tar.gz", archive)
+  end
+  abort "Archive checksum mismatch" unless Digest::SHA256.file(archive).hexdigest == c.fetch("sha256")
+  command("extract", "tar", "xzf", archive, "-C", temp, "--strip-components=1")
+end
+
+def fingerprint(dir)
+  %w[Gemfile Gemfile.lock test.rb].to_h do |file|
+    [file, Digest::SHA256.file("#{dir}/#{file}").hexdigest]
+  end
+end
+
+def record(dir, name, version, id, passed)
+  file = "#{dir}/results.toml"
+  entries = File.exist?(file) ? TomlRB.load_file(file).fetch("results") : []
+  row = { "gem" => name, "version" => version, "test" => "test.rb", "environment" => id,
+          "result" => passed ? "pass" : "fail", "notes" => passed ? "" : "wasm",
+          "sha256" => fingerprint(dir) }
+  key = %w[gem version test environment]
+  entries.reject! { |old| old.values_at(*key) == row.values_at(*key) }
+  entries << row
+  File.write(file, TomlRB.dump("results" => entries.sort_by { |r| r.values_at(*key) }))
+  puts "#{name} #{version} #{id} #{row.fetch("result")}"
+end
+
+SPECS = <<~'RUBY'
+  require "json"
+  specs = Bundler.load.specs.reject { |s| s.name == "bundler" }
+  abort "Expected one matching gem" unless Bundler.load.dependencies.map(&:name) == ARGV
+  puts JSON.generate([Gem.loaded_specs.fetch(ARGV.first).version.to_s,
+                      specs.flat_map { |s| s.raw_require_paths.map { |p| File.join(s.full_gem_path, p) } }])
+RUBY
+
+def run(name, id, config, temp)
+  abort "Invalid gem name" unless name.match?(/\A[\w-][\w.-]*\z/)
+  dir = "#{ROOT}/#{MINOR}/tests/#{name}"
+  gems = "#{WORK}/#{name}"
+  env = { "BUNDLE_PATH" => gems, "BUNDLE_FORCE_RUBY_PLATFORM" => "true",
+          "BUNDLE_IGNORE_CONFIG" => "1", "BUNDLE_GEMFILE" => "#{dir}/Gemfile" }
+  bundle = lambda do |stage, *args|
+    command(stage, "bundle", *args, dir: dir, env: env)
+  end
+  bundle.call("dependencies", "install")
+  version, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
+  inputs = fingerprint(dir)
+  bundle.call("native", "exec", "ruby", "test.rb")
+  includes = paths.map do |path|
+    abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
+    "-I#{path.sub(gems, "/bundle")}"
+  end
+  passed = command("wasm", config.fetch("runtime"), "--dir", "#{temp}/usr::/usr",
+                   "--dir", "#{gems}::/bundle", "--dir", "#{dir}::/test",
+                   "--dir", "#{ROOT}/scripts::/scripts", "#{temp}/usr/local/bin/ruby",
+                   "--disable-gems", *includes, "/scripts/guest.rb", config.fetch("ruby"),
+                   seconds: config.fetch("timeout_seconds"))
+  abort "Inputs changed during test" unless inputs == fingerprint(dir)
+  record(dir, name, version, id, passed)
+end
+
+def plan
+  names = Dir["#{MINOR}/tests/*/"].map { |dir| File.basename(dir) }
+  return ENVIRONMENTS.keys.to_h { |id| [id, ARGV.empty? ? names : ARGV] } unless ENV["BASE_SHA"]
+
+  base = ENV.fetch("BASE_SHA")
+  abort "Invalid base" unless base.match?(/\A[0-9a-f]{40}\z/)
+  changed = command("changes", "git", "diff", "--no-renames", "--name-only", base, "HEAD").lines.map(&:chomp)
+  path = "#{MINOR}/environments.toml"
+  old = if changed.include?(path) && !command("tree", "git", "ls-tree", base, path).empty?
+          TomlRB.parse(command("previous environments", "git", "show", "#{base}:#{path}"))
+        elsif changed.include?(path)
+          {}
+        else
+          ENVIRONMENTS
+        end
+  abort "Existing environments are immutable" unless old <= ENVIRONMENTS
+  all = changed.any? { |p| p.match?(%r{\A(scripts/(?!generate_csv.rb)|Gemfile|\.github/workflows/)}) }
+  affected = names.select { |name| changed.any? { |p| p.start_with?("#{MINOR}/tests/#{name}/") } }
+  ENVIRONMENTS.keys.to_h { |id| [id, all || !old.key?(id) ? names : affected] }
+end
+
+$stdout.sync = true
+Bundler.with_unbundled_env do
+  plan.each do |id, names|
+    next if names.empty?
+
+    config = ENVIRONMENTS.fetch(id)
+    Dir.mktmpdir do |temp|
+      prepare(config, temp)
+      names.each { |name| run(name, id, config, temp) }
+    end
+  end
+end
+require_relative "generate_csv"
+File.binwrite("#{MINOR}/gems.csv", Results.generate(MINOR))

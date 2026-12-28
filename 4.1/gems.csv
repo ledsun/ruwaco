@@ -1,0 +1,6 @@
+gem,version,test,environment,result,notes
+kramdown,2.6.1,test.rb,wasmtime-a,pass,""
+nokogiri,1.20.0,test.rb,wasmtime-a,fail,wasm
+rack,3.2.9,test.rb,wasmtime-a,pass,""
+sqlite3,2.12.0,test.rb,wasmtime-a,fail,wasm
+thor,1.5.0,test.rb,wasmtime-a,pass,""
