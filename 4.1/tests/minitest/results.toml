@@ -8,3 +8,13 @@ version = "6.1.0"
 Gemfile = "b13f5469190b01a80a506f2199ec20e270ed5017aa04d0983e5b600b8248579a"
 "Gemfile.lock" = "c7a7f4b3b4d7664d5da599d4f21ddddc867ab59a7bc320c2d108a6111f6f2880"
 "test.rb" = "e96326b76e8261970d55b3d07a0146edfe674a7760345102a8984b7622ac2746"
+[[results]]
+environment = "wasmtime-b"
+gem = "minitest"
+result = "pass"
+test = "test.rb"
+version = "6.1.0"
+[results.sha256]
+Gemfile = "b13f5469190b01a80a506f2199ec20e270ed5017aa04d0983e5b600b8248579a"
+"Gemfile.lock" = "c7a7f4b3b4d7664d5da599d4f21ddddc867ab59a7bc320c2d108a6111f6f2880"
+"test.rb" = "7ae5b761b2ef206416eee271a01b21c553579c7b6865624d6c03fbafd535445a"

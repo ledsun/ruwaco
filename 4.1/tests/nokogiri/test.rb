@@ -1,4 +1,8 @@
 require "nokogiri"
 
-doc = Nokogiri::HTML("<h1>Hello</h1>")
-raise unless doc.at_css("h1").text == "Hello"
+class NokogiriTest < Minitest::Test
+  def test_heading
+    doc = Nokogiri::HTML("<h1>Hello</h1>")
+    assert_equal "Hello", doc.at_css("h1").text
+  end
+end

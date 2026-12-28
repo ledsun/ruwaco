@@ -58,7 +58,14 @@ bundle exec ruby scripts/run_tests.rb kramdown
 bundle exec ruby scripts/run_tests.rb
 ```
 
-Omit gem names for all tests. The runner downloads the
+Omit gem names for all tests. The active environment, `wasmtime-b`, uses
+Minitest 6.1.0 from the root bundle. The minitest experiment uses its own
+matching installation. Both platforms run [the same runner](scripts/runner.rb)
+with one worker and explicit `Minitest.run`. Empty suites and skips stop
+verification. For the historical `wasmtime-a` tests and runner, check out
+`ff20f6c`.
+
+The runner downloads the
 [official ruby.wasm 2.11.1 full WASI Preview 1 archive](https://github.com/ruby/ruby.wasm/releases/tag/2.11.1),
 checks its digest and extracts it. Wasmtime mounts the distribution's
 `usr` tree, the installed bundle, scripts and test directory. Ruby runs
@@ -73,6 +80,7 @@ installation, native test, timeout and ambiguous runtime errors stop the run.
 Discard partial changes from interrupted runs. The ignored `.work/` directory
 holds downloaded files and installed bundles. Use a fresh checkout for a clean run.
 
+To check guest exit reporting with Wasmtime, run `bundle exec ruby test/runner_test.rb`.
 To regenerate the CSV or test its generator separately run
 
 ```sh

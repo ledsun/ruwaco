@@ -157,3 +157,10 @@ ls -l data
 | ruby.wasm | 88,577,360 bytes |
 
 生成時刻 2026-12-28 18:07:49 JST、SHA-256 は `3d138f7bdf81332caffb83de1f440cb9e5284db4037eeb29e5f450642a6fe7c4`。追加検査も再実行し、bind、commit、rollback、write、read は終了値 0、権限なしの write のみ同じ例外で 1。手動ビルドとサイズは異なり、バイナリの一致は確認していない。
+
+### wasmtime-b での再検証
+
+標準構成では引き続き sqlite3 の読み込みで失敗した。上記の SHA-256 と一致する
+静的ビルド済み ruby.wasm を再利用し、更新した build.sh の末尾と同じ引数で
+Minitest 6.1.0 をマウントして実行した。SQL のテストは 1 件、アサーション 1 件で
+成功したため、wasmtime-b も need-build とした。再コンパイルは行っていない。

@@ -8,3 +8,13 @@ version = "1.20.0"
 Gemfile = "94a0dd1ad7ebdfc936047f174d36596ea0aa8e021e22383de18104abfaa70ab0"
 "Gemfile.lock" = "05cfa8edd184e3e45b8ea3a63e6e6b6d63d822c964f2d0bfeee0807641ad2453"
 "test.rb" = "951e0020e4ff0674f553d2fb1f23e9f1f5e58e3a9f523893f434523ee4d86e56"
+[[results]]
+environment = "wasmtime-b"
+gem = "nokogiri"
+result = "fail"
+test = "test.rb"
+version = "1.20.0"
+[results.sha256]
+Gemfile = "94a0dd1ad7ebdfc936047f174d36596ea0aa8e021e22383de18104abfaa70ab0"
+"Gemfile.lock" = "05cfa8edd184e3e45b8ea3a63e6e6b6d63d822c964f2d0bfeee0807641ad2453"
+"test.rb" = "b1116f23efde9f09a7ec3bc6c65fd332a7a864a13ee460ff1c2bf8b6f837b286"

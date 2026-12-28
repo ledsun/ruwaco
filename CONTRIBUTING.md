@@ -18,13 +18,20 @@ gem "kramdown"
 
 Exercise a representative operation and check the output.
 Keep the test short, deterministic and independent of external services.
-Raise on unexpected output. Loading the gem alone is insufficient.
+Define a Minitest::Test subclass with at least one test method. The runner
+loads Minitest and runs the suite on both platforms. Leave Minitest out of
+the experiment Gemfile and omit `minitest/autorun`. Empty suites and skipped
+tests stop verification. Loading the gem alone is insufficient.
 
 ```ruby
 require "kramdown"
 
-html = Kramdown::Document.new("# Hello").to_html
-raise "HTML conversion failed" unless html.include?("<h1")
+class KramdownTest < Minitest::Test
+  def test_heading
+    html = Kramdown::Document.new("# Hello").to_html
+    assert_includes html, "<h1"
+  end
+end
 ```
 
 Open a pull request. No local Wasm setup or hand-edited results are needed.

@@ -1,3 +1,7 @@
 require "thor"
 
-raise unless Thor::Util.snake_case("HelloWorld") == "hello_world"
+class ThorTest < Minitest::Test
+  def test_snake_case
+    assert_equal "hello_world", Thor::Util.snake_case("HelloWorld")
+  end
+end

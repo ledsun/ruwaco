@@ -10,3 +10,17 @@ version = "30.0.2"
 host = "x86_64-linux"
 gems = "ruby platform, require paths only, --disable-gems"
 timeout_seconds = 180
+
+[wasmtime-b]
+ruby = "4.1.0"
+bundler = "4.1.4"
+ruby_wasm = "2.11.1"
+target = "wasm32-unknown-wasip1"
+profile = "full"
+sha256 = "94bba7935f4926bb5121f3638a41966f5ca580bad5acef38e74c80c181e948c3"
+runtime = "wasmtime"
+version = "30.0.2"
+host = "x86_64-linux"
+gems = "ruby platform, require paths only, --disable-gems"
+timeout_seconds = 180
+minitest = "6.1.0"

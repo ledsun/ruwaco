@@ -2,6 +2,11 @@ GEM
   remote: https://rubygems.org/
   specs:
     csv (3.4.0)
+    drb (2.3.2)
+    minitest (6.1.0)
+      drb (~> 2.0)
+      prism (>= 1.5, < 3)
+    prism (2.3.0)
     toml-rb (6.1.0)
 
 PLATFORMS
@@ -10,10 +15,14 @@ PLATFORMS
 
 DEPENDENCIES
   csv
+  minitest (= 6.1.0)
   toml-rb
 
 CHECKSUMS
   csv (3.4.0) sha256=b5f6653536dc787c8c8b9fe10ca6b8b9d2a8382ff93ee147662b3a085c7a21b2
+  drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
+  minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
+  prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
   toml-rb (6.1.0) sha256=73a23b839e3e4d0d5f6b4ca6cdf39934cfe4808b2165d08229520370cc153180
 
 BUNDLED WITH

@@ -13,6 +13,10 @@ FileUtils.mkdir_p(WORK)
 MINOR = "4.1"
 ENVIRONMENTS = TomlRB.load_file("#{MINOR}/environments.toml")
 
+# Keep historical environments available for interpreting recorded results.
+ACTIVE_ENVIRONMENTS = ENVIRONMENTS.select { |_, config| config.key?("minitest") }
+MINITEST = Gem.loaded_specs.fetch("minitest")
+
 def command(stage, *args, dir: ROOT, env: {}, seconds: 300)
   puts "== #{stage}"
   output, status = Open3.capture2e(env, "timeout", "-k", "5", seconds.to_s, *args, chdir: dir)
@@ -25,6 +29,7 @@ end
 
 def prepare(config, temp)
   c = config
+  abort "Wrong Minitest" unless MINITEST.version.to_s == c.fetch("minitest")
   abort "Wrong host Ruby" unless RUBY_VERSION == c.fetch("ruby") && RUBY_PLATFORM == c.fetch("host")
   abort "Wrong Bundler" unless Bundler::VERSION == c.fetch("bundler")
   version = command("runtime", c.fetch("runtime"), "--version")
@@ -70,7 +75,8 @@ SPECS = <<~'RUBY'
   require "json"
   specs = Bundler.load.specs.reject { |s| s.name == "bundler" }
   abort "Expected one matching gem" unless Bundler.load.dependencies.map(&:name) == ARGV
-  puts JSON.generate([Gem.loaded_specs.fetch(ARGV.first).version.to_s,
+  target = Gem.loaded_specs.fetch(ARGV.first)
+  puts JSON.generate([target.version.to_s, target.full_gem_path,
                       specs.flat_map { |s| s.raw_require_paths.map { |p| File.join(s.full_gem_path, p) } }])
 RUBY
 
@@ -84,17 +90,23 @@ def run(name, id, config, temp)
     command(stage, "bundle", *args, dir: dir, env: env)
   end
   bundle.call("dependencies", "install")
-  version, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
+  version, target, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
   inputs = fingerprint(dir)
-  bundle.call("native", "exec", "ruby", "test.rb")
+  # Exercise the target installation itself for the minitest experiment.
+  if name == "minitest" && version != config.fetch("minitest")
+    abort "Minitest experiment must match the environment version"
+  end
+  framework = File.join(name == "minitest" ? target : MINITEST.full_gem_path, "lib")
+  bundle.call("native", "exec", "ruby", "-I#{framework}", "#{ROOT}/scripts/runner.rb", "./test.rb")
   includes = paths.map do |path|
     abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
     "-I#{path.sub(gems, "/bundle")}"
   end
   passed = command("wasm", config.fetch("runtime"), "--dir", "#{temp}/usr::/usr",
                    "--dir", "#{gems}::/bundle", "--dir", "#{dir}::/test",
+                   "--dir", "#{framework}::/minitest",
                    "--dir", "#{ROOT}/scripts::/scripts", "#{temp}/usr/local/bin/ruby",
-                   "--disable-gems", *includes, "/scripts/guest.rb", config.fetch("ruby"),
+                   "--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby"),
                    seconds: config.fetch("timeout_seconds"))
   abort "Inputs changed during test" unless inputs == fingerprint(dir)
   record(dir, name, version, id, passed)
@@ -102,7 +114,7 @@ end
 
 def plan
   names = Dir["#{MINOR}/tests/*/"].map { |dir| File.basename(dir) }
-  return ENVIRONMENTS.keys.to_h { |id| [id, ARGV.empty? ? names : ARGV] } unless ENV["BASE_SHA"]
+  return ACTIVE_ENVIRONMENTS.keys.to_h { |id| [id, ARGV.empty? ? names : ARGV] } unless ENV["BASE_SHA"]
 
   base = ENV.fetch("BASE_SHA")
   abort "Invalid base" unless base.match?(/\A[0-9a-f]{40}\z/)
@@ -118,7 +130,7 @@ def plan
   abort "Existing environments are immutable" unless old <= ENVIRONMENTS
   all = changed.any? { |p| p.match?(%r{\A(scripts/(?!generate_csv.rb)|Gemfile|\.github/workflows/)}) }
   affected = names.select { |name| changed.any? { |p| p.start_with?("#{MINOR}/tests/#{name}/") } }
-  ENVIRONMENTS.keys.to_h { |id| [id, all || !old.key?(id) ? names : affected] }
+  ACTIVE_ENVIRONMENTS.keys.to_h { |id| [id, all || !old.key?(id) ? names : affected] }
 end
 
 return unless $PROGRAM_NAME == __FILE__

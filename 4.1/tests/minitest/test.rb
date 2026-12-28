@@ -1,7 +1,11 @@
-require "minitest/autorun"
-
 class FailureProbe < Minitest::Test
   def self.run_order = :alpha
+
+  def teardown
+    self.class.completed << name
+  end
+
+  def self.completed = (@completed ||= [])
 
   def test_1_failure
     flunk "intentional failure"
@@ -15,7 +19,7 @@ end
 # Only run this suite with the local reporter below.
 Minitest::Runnable.runnables.delete(FailureProbe)
 
-class AutorunTest < Minitest::Test
+class MinitestTest < Minitest::Test
   def setup
     @values = [1, 2]
   end
@@ -39,20 +43,10 @@ class AutorunTest < Minitest::Test
     assert_equal 1, reporter.failures
     assert_equal 0, reporter.errors
     assert_equal %w[test_1_failure test_2_continues], cases.map(&:name)
+    assert_equal cases.map(&:name), FailureProbe.completed
     assert_equal [1, 1], cases.map(&:assertions)
     assert_instance_of Minitest::Assertion, cases.first.failure
     assert_equal "intentional failure", cases.first.failure.message
     assert cases.last.passed?
   end
-
-  def teardown
-    @values.clear
-    self.class.completed << name
-  end
-
-  def self.completed = (@completed ||= [])
-end
-
-Minitest.after_run do
-  raise "autorun or teardown failed" unless AutorunTest.completed == ["test_results"]
 end

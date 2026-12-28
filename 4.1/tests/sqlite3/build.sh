@@ -3,6 +3,7 @@ set -euo pipefail
 
 test_dir=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$test_dir/../../.." && pwd)
+minitest=$(cd "$root" && bundle info --path minitest)
 mkdir -p "$root/.work"
 work=$(mktemp -d "$root/.work/sqlite3-wasi.XXXXXXXX")
 echo "Build directory: $work"
@@ -62,4 +63,4 @@ CONFIGURE_ARGS="--enable-system-libraries --with-sqlite3-dir=$work/sqlite" \
   bundle _4.1.4_ exec rbwasm build --ruby-version 4.1 --target wasm32-unknown-wasip1 --build-profile full -o ruby.wasm
 echo "Wasm: $work/ruby.wasm"
 time timeout -k 5 180 wasmtime --dir "$test_dir::/test" --dir "$root/scripts::/scripts" \
-  ruby.wasm --disable-gems -r/bundle/setup.rb /scripts/guest.rb 4.1.0
+  --dir "$minitest/lib::/minitest" ruby.wasm --disable-gems -I/minitest -r/bundle/setup.rb /scripts/guest.rb 4.1.0

@@ -19,6 +19,7 @@ jobs:
           version: v30.0.2
       - run: bundle install
       - run: bundle exec ruby test/generate_csv_test.rb
+      - run: bundle exec ruby test/runner_test.rb
       - if: github.event_name == 'pull_request'
         run: bundle exec ruby scripts/run_tests.rb
         env:
