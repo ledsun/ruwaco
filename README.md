@@ -67,3 +67,15 @@ bundle exec ruby test/generate_csv_test.rb
 
 Add two files and open a pull request. CI handles Wasmtime and produces
 an artifact for review. See [Contributing](CONTRIBUTING.md).
+
+## License
+
+The source code, test code, configuration files, and documentation of Ruwaco are licensed under the [MIT License](LICENSE).
+
+The compatibility data, including individual experiment results (`results.toml`) and aggregated CSV files (`gems.csv`), is dedicated to the public domain under [CC0 1.0 Universal](LICENSE-DATA).
+
+You are free to use, modify, combine, and redistribute the compatibility data, including for commercial applications and AI systems, without attribution requirements under CC0.
+
+Third-party gems and dependencies remain subject to their respective licenses.
+
+This policy applies across all Ruby version directories. The MIT License covers CI and build scripts and environment definitions (`environments.toml`). Third-party code and data, including material in experiment logs, retain their original licenses.

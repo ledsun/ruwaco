@@ -49,3 +49,13 @@ a new release, update the target lockfile in a separate reviewed change and
 retain the previous inputs in Git history. The runner replaces only the
 same gem, version, test and environment tuple. Review any changes to that
 tuple's input hashes before accepting a rerun.
+
+## Licensing of Contributions
+
+By contributing to Ruwaco, you agree that:
+
+- Contributions to source code, test code, configuration files, and documentation are licensed under the MIT License.
+- Contributions to compatibility data and experiment results are made available under CC0 1.0 Universal.
+- You have the necessary rights to submit your contributions under these terms.
+
+Do not submit third-party code or data unless its license permits inclusion under the applicable terms.
