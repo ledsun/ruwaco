@@ -83,58 +83,15 @@ Ruby のアーカイブ作成に 44.391 秒。これを検索先に置くと sql
 
 ## 実行結果
 
-**results.toml と gems.csv の判定は need-build**。手動ビルドの最終 rbwasm は 745.846 秒（準備済みの状態から、別ビルドと並行）。生成物は 88,575,924 bytes。以下はこの Wasm での結果。実行時表示は Ruby 4.1.0 revision 149c31e378 [wasm32-wasi]、sqlite3 2.12.0、SQLite 3.55.0。SQLite3.threadsafe? は false、PRAGMA compile_options は THREADSAFE=0 と OMIT_LOAD_EXTENSION を含んだ。
+標準構成の判定と静的ビルドの検証を合わせて **need-build** とした。手動ビルドの最終 rbwasm は 745.846 秒（準備済みの状態から、別ビルドと並行）。生成物は 88,575,924 bytes。実行時表示は Ruby 4.1.0 revision 149c31e378 [wasm32-wasi]、sqlite3 2.12.0、SQLite 3.55.0。初回のクエリは 25.362 秒、再実行は 0.707 秒。追加検査は各回約 0.7–0.8 秒で、当時の users.db は 8,192 bytes だった。
 
-| 項目 | 結果 | 観測内容 |
-|---|---|---|
-| 既存 test.rb | 成功 | :memory: で SELECT 40 + 2 が 42。初回 25.362 秒、再実行 0.707 秒 |
-| CREATE / INSERT / SELECT、バインド | 成功 | ? に Alice を渡し [["Alice"]] |
-| commit | 成功 | transaction ブロック正常終了後に [["Alice"]] |
-| rollback | 成功 | 明示 rollback 後に [] |
-| /data の preopen なし | 失敗（対照） | SQLite3::CantOpenException: unable to open database file、終了値 1 |
-| ファイル永続化 | 成功 | --dir data::/data で users.db（8,192 bytes）がホストに残った |
-| 再オープン | 成功 | 別の Wasmtime 起動で同じ DB から [["Alice"]] |
-
-追加検査は各回約 0.7–0.8 秒。再オープンは逐次実行。WAL、並行アクセス、スレッド、動的拡張ロード、障害時の耐久性、FTS5、gem 全体のテストスイートは未検証。保存できる範囲はゲストに公開したディレクトリに依存する。
+動作の期待値は [test.rb](test.rb) に記載した。WAL、並行アクセス、スレッド、動的拡張ロード、障害時の耐久性、FTS5、gem 全体のテストスイートは未検証。
 
 ### 再現方法
 
-リポジトリ直下で `time 4.1/tests/sqlite3/build.sh`。毎回 .work/sqlite3-wasi.XXXXXXXX に新規ビルドし、表示された ruby.wasm を使って既存のゲスト検査まで実行する。ソースの Gemfile と lock は変更しない。ruby_wasm の内部 API に依存するので更新時には手順の再確認が必要。スクリプト作成中に FileUtils の NameError と Build#openssl の NoMethodError を確認し、fileutils の明示ロードと OpenSSLProduct の生成で修正した。
+リポジトリ直下で `bundle install` 後に `4.1/tests/sqlite3/build.sh` を実行する。毎回 `.work/sqlite3-wasi.XXXXXXXX` に新規ビルドする。最初のゲストには `/data` を公開しない。その後、同じ作業ディレクトリの `data` を `/data` として公開し、書き込みと再オープンを別々の Wasmtime プロセスで検証する。ゲストの `/bundle/setup.rb` は rbwasm が埋め込んだ require パスを設定する。
 
-追加検査を再現するには、生成された ruby.wasm のディレクトリで、空の data を用意して次を実行する。ゲストの /bundle/setup.rb は rbwasm が埋め込んだ require パスを設定する。
-
-```bash
-mkdir checks data
-cat >checks/extra.rb <<'RUBY'
-require "sqlite3"
-p [RUBY_DESCRIPTION, SQLite3::VERSION, SQLite3::SQLITE_VERSION, SQLite3.threadsafe?]
-mode = ARGV.fetch(0)
-SQLite3::Database.new(ARGV[1] || ":memory:") do |db|
-  p db.execute("PRAGMA compile_options").flatten.grep(/THREADSAFE|LOAD_EXTENSION/)
-  db.execute("CREATE TABLE users (name TEXT)") unless mode == "read"
-  insert = -> { db.execute("INSERT INTO users VALUES (?)", ["Alice"]) }
-  case mode
-  when "bind", "write" then insert.call
-  when "commit" then db.transaction { insert.call }
-  when "rollback" then db.transaction; insert.call; db.rollback
-  when "read"
-  else raise mode
-  end
-  rows = db.execute("SELECT name FROM users")
-  raise rows.inspect unless rows == (mode == "rollback" ? [] : [["Alice"]])
-  p [mode, rows]
-end
-RUBY
-for op in bind commit rollback; do
-  wasmtime --dir checks::/checks ruby.wasm --disable-gems -r/bundle/setup.rb /checks/extra.rb "$op"
-done
-# この対照だけは終了値 1 を期待する
-wasmtime --dir checks::/checks ruby.wasm --disable-gems -r/bundle/setup.rb /checks/extra.rb write /data/users.db
-for op in write read; do
-  wasmtime --dir checks::/checks --dir data::/data ruby.wasm --disable-gems -r/bundle/setup.rb /checks/extra.rb "$op" /data/users.db
-done
-ls -l data
-```
+ソースの Gemfile と lock は変更しない。ruby_wasm の内部 API に依存するので更新時には手順の再確認が必要。スクリプト作成中に FileUtils の NameError と Build#openssl の NoMethodError を確認し、fileutils の明示ロードと OpenSSLProduct の生成で修正した。
 
 ## GitHub Actions への導入判断
 
@@ -156,11 +113,8 @@ ls -l data
 | 完了時の作業ディレクトリ | 2.9 GiB（ホスト gem、Cargo、外部キャッシュ、ビルド中の一時領域を除く） |
 | ruby.wasm | 88,577,360 bytes |
 
-生成時刻 2026-12-28 18:07:49 JST、SHA-256 は `3d138f7bdf81332caffb83de1f440cb9e5284db4037eeb29e5f450642a6fe7c4`。追加検査も再実行し、bind、commit、rollback、write、read は終了値 0、権限なしの write のみ同じ例外で 1。手動ビルドとサイズは異なり、バイナリの一致は確認していない。
+生成時刻 2026-12-28 18:07:49 JST、SHA-256 は `3d138f7bdf81332caffb83de1f440cb9e5284db4037eeb29e5f450642a6fe7c4`。
 
 ### wasmtime-b での再検証
 
-標準構成では引き続き sqlite3 の読み込みで失敗した。上記の SHA-256 と一致する
-静的ビルド済み ruby.wasm を再利用し、更新した build.sh の末尾と同じ引数で
-Minitest 6.1.0 をマウントして実行した。SQL のテストは 1 件、アサーション 1 件で
-成功したため、wasmtime-b も need-build とした。再コンパイルは行っていない。
+標準構成では引き続き sqlite3 の読み込みで失敗した。上記の SHA-256 と一致する静的ビルド済み ruby.wasm を再利用し、[build.sh](build.sh) のゲスト実行部分を Minitest 6.1.0 で再実行した。再コンパイルは行っていない。

@@ -62,5 +62,14 @@ PKG_CONFIG_LIBDIR="$work/sqlite/lib/pkgconfig" \
 CONFIGURE_ARGS="--enable-system-libraries --with-sqlite3-dir=$work/sqlite" \
   bundle _4.1.4_ exec rbwasm build --ruby-version 4.1 --target wasm32-unknown-wasip1 --build-profile full -o ruby.wasm
 echo "Wasm: $work/ruby.wasm"
-time timeout -k 5 180 wasmtime --dir "$test_dir::/test" --dir "$root/scripts::/scripts" \
-  --dir "$minitest/lib::/minitest" ruby.wasm --disable-gems -I/minitest -r/bundle/setup.rb /scripts/guest.rb 4.1.0
+run_guest() {
+  timeout -k 5 180 wasmtime --dir "$test_dir::/test" --dir "$root/scripts::/scripts" \
+    --dir "$minitest/lib::/minitest" "$@" ruby.wasm --disable-gems -I/minitest \
+    -r/bundle/setup.rb /scripts/guest.rb 4.1.0
+}
+
+run_guest
+mkdir data
+run_guest --dir data::/data --env RUWACO_SQLITE_PHASE=write
+test -s data/users.db
+run_guest --dir data::/data --env RUWACO_SQLITE_PHASE=read
