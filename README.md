@@ -31,11 +31,12 @@ Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
 | `fail` | The native test passed, the standard Wasm guest reported failure, and no matching successful custom build is recorded. |
 
 For example, [sqlite3](4.1/tests/sqlite3/EXPERIMENT.md) needs a static build.
-The CSV generator preserves the standard outcome in `results.toml` and
-checks a separately recorded `build-results.toml` for a passing run with
-the same gem, version, test, environment and input hashes. The recorded
-`build.sh` hash must match the current script. The runner does not execute
-custom builds automatically.
+The CSV copies `result` directly from each gem's `results.toml`.
+Record `need-build` only after verifying the custom build and include the
+SHA-256 of `build.sh` alongside the other input hashes. The runner does
+not execute custom builds. A failed standard rerun retains `need-build`
+only for the same gem, version, test and environment with unchanged inputs
+and build script. A successful standard rerun records `pass`.
 
 A missing row means the outcome is unknown. Installation failures, native
 test failures and timeouts stop the runner without recording a new result.

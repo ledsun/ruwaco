@@ -18,7 +18,7 @@ sqlite3.rb:6: false() function is unimplemented on this machine (NotImplementedE
 RUWACO_EXIT=1
 ```
 
-標準ランナーは配布済み Ruby にホストでインストールした gem の require パスだけを渡す。バージョン付きの名前から sqlite3/sqlite3_native にフォールバックしても、WASI 用の拡張が組み込まれていない。results.toml の fail を維持する。
+標準ランナーは配布済み Ruby にホストでインストールした gem の require パスだけを渡す。バージョン付きの名前から sqlite3/sqlite3_native にフォールバックしても、WASI 用の拡張が組み込まれていない。
 
 ## 2. 公式の静的ビルド — extconf で失敗
 
@@ -83,7 +83,7 @@ Ruby のアーカイブ作成に 44.391 秒。これを検索先に置くと sql
 
 ## 実行結果
 
-**gems.csv の集約結果は need-build**。標準は fail のまま。手動ビルドの最終 rbwasm は 745.846 秒（準備済みの状態から、別ビルドと並行）。生成物は 88,575,924 bytes。以下はこの Wasm での結果。実行時表示は Ruby 4.1.0 revision 149c31e378 [wasm32-wasi]、sqlite3 2.12.0、SQLite 3.55.0。SQLite3.threadsafe? は false、PRAGMA compile_options は THREADSAFE=0 と OMIT_LOAD_EXTENSION を含んだ。
+**results.toml と gems.csv の判定は need-build**。手動ビルドの最終 rbwasm は 745.846 秒（準備済みの状態から、別ビルドと並行）。生成物は 88,575,924 bytes。以下はこの Wasm での結果。実行時表示は Ruby 4.1.0 revision 149c31e378 [wasm32-wasi]、sqlite3 2.12.0、SQLite 3.55.0。SQLite3.threadsafe? は false、PRAGMA compile_options は THREADSAFE=0 と OMIT_LOAD_EXTENSION を含んだ。
 
 | 項目 | 結果 | 観測内容 |
 |---|---|---|

@@ -42,7 +42,9 @@ def prepare(config, temp)
 end
 
 def fingerprint(dir)
-  %w[Gemfile Gemfile.lock test.rb].to_h do |file|
+  files = %w[Gemfile Gemfile.lock test.rb]
+  files << "build.sh" if File.file?("#{dir}/build.sh")
+  files.to_h do |file|
     [file, Digest::SHA256.file("#{dir}/#{file}").hexdigest]
   end
 end
@@ -54,7 +56,11 @@ def record(dir, name, version, id, passed)
           "result" => passed ? "pass" : "fail",
           "sha256" => fingerprint(dir) }
   key = %w[gem version test environment]
-  entries.reject! { |old| old.values_at(*key) == row.values_at(*key) }
+  previous, entries = entries.partition { |old| old.values_at(*key) == row.values_at(*key) }
+  if !passed && row["sha256"].key?("build.sh") &&
+     previous.any? { |old| old["result"] == "need-build" && old["sha256"] == row["sha256"] }
+    row["result"] = "need-build"
+  end
   entries << row
   File.write(file, TomlRB.dump("results" => entries.sort_by { |r| r.values_at(*key) }))
   puts "#{name} #{version} #{id} #{row.fetch("result")}"
@@ -114,6 +120,8 @@ def plan
   affected = names.select { |name| changed.any? { |p| p.start_with?("#{MINOR}/tests/#{name}/") } }
   ENVIRONMENTS.keys.to_h { |id| [id, all || !old.key?(id) ? names : affected] }
 end
+
+return unless $PROGRAM_NAME == __FILE__
 
 $stdout.sync = true
 Bundler.with_unbundled_env do
