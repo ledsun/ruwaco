@@ -83,7 +83,7 @@ Ruby のアーカイブ作成に 44.391 秒。これを検索先に置くと sql
 
 ## 実行結果
 
-**集約案なら need-build**。標準は fail のまま。手動ビルドの最終 rbwasm は 745.846 秒（準備済みの状態から、別ビルドと並行）。生成物は 88,575,924 bytes。以下はこの Wasm での結果。実行時表示は Ruby 4.1.0 revision 149c31e378 [wasm32-wasi]、sqlite3 2.12.0、SQLite 3.55.0。SQLite3.threadsafe? は false、PRAGMA compile_options は THREADSAFE=0 と OMIT_LOAD_EXTENSION を含んだ。
+**gems.csv の集約結果は need-build**。標準は fail のまま。手動ビルドの最終 rbwasm は 745.846 秒（準備済みの状態から、別ビルドと並行）。生成物は 88,575,924 bytes。以下はこの Wasm での結果。実行時表示は Ruby 4.1.0 revision 149c31e378 [wasm32-wasi]、sqlite3 2.12.0、SQLite 3.55.0。SQLite3.threadsafe? は false、PRAGMA compile_options は THREADSAFE=0 と OMIT_LOAD_EXTENSION を含んだ。
 
 | 項目 | 結果 | 観測内容 |
 |---|---|---|

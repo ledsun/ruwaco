@@ -14,16 +14,32 @@ For example, the [kramdown test](4.1/tests/kramdown/test.rb) converts a Markdown
 heading to HTML. Its result says nothing about other input formats.
 
 Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
-`test`, `environment` and `result`. A `pass` means the test exited
-successfully. A `fail` means the guest reported an error or a failing exit
-after the native check passed. Missing rows mean unknown. Ruwaco offers
-no guarantee of gem compatibility.
+`test`, `environment` and [`result`](#result-values).
 
 - [4.1/environments.toml](4.1/environments.toml) defines the shared runtime and archive digest.
 - [4.1/tests/](4.1/tests/) contains a directory per gem with its Gemfile,
   lockfile, smoke test and results.toml. Each result includes input SHA-256
   hashes. For older results, find the matching files in version control.
 - [scripts/](scripts/) runs experiments and derives the CSV from TOML.
+
+### Result values
+
+| `result` | Meaning |
+|---|---|
+| `pass` | The test passed on native Ruby and in the standard Wasm environment. |
+| `need-build` | The standard Wasm run failed, but the same test passed with a custom build for that environment. |
+| `fail` | The native test passed, the standard Wasm guest reported failure, and no matching successful custom build is recorded. |
+
+For example, [sqlite3](4.1/tests/sqlite3/EXPERIMENT.md) needs a static build.
+The CSV generator preserves the standard outcome in `results.toml` and
+checks a separately recorded `build-results.toml` for a passing run with
+the same gem, version, test, environment and input hashes. The recorded
+`build.sh` hash must match the current script. The runner does not execute
+custom builds automatically.
+
+A missing row means the outcome is unknown. Installation failures, native
+test failures and timeouts stop the runner without recording a new result.
+Each result applies only to the listed gem version, test and environment.
 
 ## Reproduce an experiment
 
