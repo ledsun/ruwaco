@@ -49,10 +49,14 @@ Bundler.with_unbundled_env do
   executor.system "make", "-C", cross.build_dir, "-j#{executor.process_count}", "libruby-static.a"
   File.symlink("#{cross.build_dir}/libruby-static.a", "sqlite/lib/libruby-static.a")
 
-  # Compile only the amalgamation. SQLite 3.55.0 detects __wasi__ itself.
+  # Compile only the SQLite amalgamation. The gem's configure/make also
+  # builds the CLI, which needs signals and getrusage, unavailable on WASI.
+  # SQLite 3.55.0 detects __wasi__ itself.
   FileUtils.cp("sqlite-autoconf-3550000/sqlite3.h", "sqlite/include")
   executor.system build.toolchain.cc, "-c", "sqlite-autoconf-3550000/sqlite3.c", "-o", "sqlite/sqlite3.o"
   executor.system build.toolchain.ar, "rcs", "sqlite/lib/libsqlite3.a", "sqlite/sqlite3.o"
+  # ruby_wasm 2.11.1 only collects archives in the extension build directory,
+  # so list the external libsqlite3.a explicitly.
   File.write("#{ext}/link.filelist", "#{ext}/sqlite3_native.a\n#{Dir.pwd}/sqlite/lib/libsqlite3.a\n")
 end
 RUBY
