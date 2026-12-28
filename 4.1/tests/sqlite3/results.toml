@@ -1,7 +1,6 @@
 [[results]]
 environment = "wasmtime-a"
 gem = "sqlite3"
-notes = "wasm"
 result = "fail"
 test = "test.rb"
 version = "2.12.0"

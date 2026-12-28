@@ -14,7 +14,7 @@ For example, the [kramdown test](4.1/tests/kramdown/test.rb) converts a Markdown
 heading to HTML. Its result says nothing about other input formats.
 
 Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
-`test`, `environment`, `result` and `notes`. A `pass` means the test exited
+`test`, `environment` and `result`. A `pass` means the test exited
 successfully. A `fail` means the guest reported an error or a failing exit
 after the native check passed. Missing rows mean unknown. Ruwaco offers
 no guarantee of gem compatibility.

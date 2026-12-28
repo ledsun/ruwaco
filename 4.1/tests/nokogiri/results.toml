@@ -1,7 +1,6 @@
 [[results]]
 environment = "wasmtime-a"
 gem = "nokogiri"
-notes = "wasm"
 result = "fail"
 test = "test.rb"
 version = "1.20.0"

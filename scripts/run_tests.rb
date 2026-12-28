@@ -51,7 +51,7 @@ def record(dir, name, version, id, passed)
   file = "#{dir}/results.toml"
   entries = File.exist?(file) ? TomlRB.load_file(file).fetch("results") : []
   row = { "gem" => name, "version" => version, "test" => "test.rb", "environment" => id,
-          "result" => passed ? "pass" : "fail", "notes" => passed ? "" : "wasm",
+          "result" => passed ? "pass" : "fail",
           "sha256" => fingerprint(dir) }
   key = %w[gem version test environment]
   entries.reject! { |old| old.values_at(*key) == row.values_at(*key) }

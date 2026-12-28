@@ -1,7 +1,6 @@
 [[results]]
 environment = "wasmtime-a"
 gem = "rack"
-notes = ""
 result = "pass"
 test = "test.rb"
 version = "3.2.9"
