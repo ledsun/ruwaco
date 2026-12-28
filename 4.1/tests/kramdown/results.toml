@@ -1,14 +1,4 @@
 [[results]]
-environment = "wasmtime-a"
-gem = "kramdown"
-result = "pass"
-test = "test.rb"
-version = "2.6.1"
-[results.sha256]
-Gemfile = "48589d6adcd72574098059226bfa9acb0495c3cf2fd978f2067c46556a57b7bb"
-"Gemfile.lock" = "018df73f7549eae268fa4529bacda0a4fd43a1b27ac3bf946a71b88621196c6a"
-"test.rb" = "719b58f9e6dbd68b9df0f2f758b3793bf5272f4c018ff4a3fc19e74fa5a7ab60"
-[[results]]
 environment = "wasmtime-b"
 gem = "kramdown"
 result = "pass"

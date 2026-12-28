@@ -63,8 +63,7 @@ Omit gem names for all tests. The active environment, `wasmtime-b`, uses
 Minitest 6.1.0 from the root bundle. The minitest experiment uses its own
 matching installation. Both platforms run [the same runner](scripts/runner.rb)
 with one worker and explicit `Minitest.run`. Empty suites and skips stop
-verification. For the historical `wasmtime-a` tests and runner, check out
-`ff20f6c`.
+verification.
 
 The runner downloads the
 [official ruby.wasm 2.11.1 full WASI Preview 1 archive](https://github.com/ruby/ruby.wasm/releases/tag/2.11.1),

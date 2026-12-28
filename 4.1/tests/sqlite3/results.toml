@@ -1,15 +1,4 @@
 [[results]]
-environment = "wasmtime-a"
-gem = "sqlite3"
-result = "need-build"
-test = "test.rb"
-version = "2.12.0"
-[results.sha256]
-Gemfile = "54b3a75fe94ebc0ecf2744b33de9847bc0da75612d11c63bc675dfd5e00df6be"
-"Gemfile.lock" = "210da608cc4446c2644548c983397971eba24780179361a01c8a3411d263b235"
-"build.sh" = "04895b457f1fd8a919e3818184fc6553c3d5e39f5f6f9281bdde9daef29af0df"
-"test.rb" = "91e81cf2343532f5e143ca4271980d0a5bb405f3e3d28e3b685c65c0adcd834f"
-[[results]]
 environment = "wasmtime-b"
 gem = "sqlite3"
 result = "need-build"
