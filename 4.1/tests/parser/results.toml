@@ -7,7 +7,6 @@ version = "3.3.14.0"
 [results.sha256]
 Gemfile = "04986dbb4542852cb4b0beb503f8183d2116dfb851e199db6a2d441ade840f6c"
 "Gemfile.lock" = "1b86469143bdafcc7495ff53da7564fdb179744aa36c7c468acdaaf15b67ba7d"
-"build.sh" = "182fdfaf04b050171cf1adf431ef4b9f0342e87feb1694b6046f63e07250e8ff"
 "test.rb" = "cb8fb45fd0b9623872af33010cbe35a248bee2aed4d1cb27f0a405ff64a8e088"
 [[results]]
 environment = "wasmtime-b"
@@ -18,5 +17,4 @@ version = "3.3.14.0"
 [results.sha256]
 Gemfile = "04986dbb4542852cb4b0beb503f8183d2116dfb851e199db6a2d441ade840f6c"
 "Gemfile.lock" = "1b86469143bdafcc7495ff53da7564fdb179744aa36c7c468acdaaf15b67ba7d"
-"build.sh" = "182fdfaf04b050171cf1adf431ef4b9f0342e87feb1694b6046f63e07250e8ff"
 "test.rb" = "cb8fb45fd0b9623872af33010cbe35a248bee2aed4d1cb27f0a405ff64a8e088"

@@ -1,8 +1,8 @@
 require_relative "run_tests"
 
 name, wasm = ARGV
-abort "Usage: #{$PROGRAM_NAME} sqlite3|nokogiri|prism|parser|racc path/to/ruby.wasm" unless
-  %w[sqlite3 nokogiri prism parser racc].include?(name) && ARGV.size == 2
+abort "Usage: #{$PROGRAM_NAME} sqlite3|nokogiri|prism path/to/ruby.wasm" unless
+  %w[sqlite3 nokogiri prism].include?(name) && ARGV.size == 2
 
 config = ENVIRONMENTS.fetch("chromium-a")
 check_versions(config)
