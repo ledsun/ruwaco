@@ -1,12 +1,15 @@
 require_relative "run_tests"
 
 name, wasm = ARGV
-abort "Usage: #{$PROGRAM_NAME} sqlite3|nokogiri|prism path/to/ruby.wasm" unless
-  %w[sqlite3 nokogiri prism].include?(name) && ARGV.size == 2
+abort "Usage: #{$PROGRAM_NAME} GEM path/to/ruby.wasm" unless
+  ARGV.size == 2 && name.match?(/\A[\w-][\w.-]*\z/)
+
+dir = "#{ROOT}/#{MINOR}/tests/#{name}"
+abort "Missing build.sh for #{name}" unless File.file?("#{dir}/build.sh")
 
 config = ENVIRONMENTS.fetch("chromium-a")
 check_versions(config)
-mounts = [["/test", "#{ROOT}/#{MINOR}/tests/#{name}"], ["/minitest", "#{MINITEST.full_gem_path}/lib"],
+mounts = [["/test", dir], ["/minitest", "#{MINITEST.full_gem_path}/lib"],
           ["/scripts", "#{ROOT}/scripts"]]
 args = ["--disable-gems", "-I/minitest"]
 args << "-rrubygems" if name == "nokogiri"
