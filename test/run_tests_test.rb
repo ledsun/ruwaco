@@ -1,5 +1,37 @@
 require_relative "../scripts/run_tests"
 
+Bundler.with_unbundled_env do
+  Dir.mktmpdir do |dir|
+    # A local dependency keeps the first resolution independent of RubyGems.org.
+    File.write("#{dir}/demo.gemspec", <<~GEMSPEC)
+      Gem::Specification.new do |spec|
+        spec.name = "demo"
+        spec.version = "1.0"
+        spec.authors = ["Test"]
+        spec.summary = "Fixture"
+      end
+    GEMSPEC
+    gemfile = "#{dir}/Gemfile"
+    lock = "#{dir}/Gemfile.lock"
+    gems = "#{dir}/bundle"
+    File.write(gemfile, 'gem "demo", path: "."')
+    bundle = install_bundle(dir, gems)
+    original = File.binread(lock)
+    bundle.call("check frozen mode", "exec", "ruby", "-e", "abort unless Bundler.frozen_bundle?")
+    install_bundle(dir, gems)
+    raise "Lockfile changed" unless File.binread(lock) == original
+
+    File.write(gemfile, 'gem "demo", "= 1.0", path: "."')
+    begin
+      install_bundle(dir, gems)
+      raise "Expected a stale lockfile to stop the run"
+    rescue SystemExit => error
+      raise unless !error.success? && error.message.start_with?("dependencies failed")
+    end
+    raise "Stale lockfile overwritten" unless File.binread(lock) == original
+  end
+end
+
 Dir.mktmpdir do |dir|
   files = %w[Gemfile Gemfile.lock test.rb build.sh]
   files.each { |name| File.write("#{dir}/#{name}", "original") }

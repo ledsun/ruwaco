@@ -90,16 +90,26 @@ SPECS = <<~'RUBY'
                       specs.flat_map { |s| s.raw_require_paths.map { |p| File.join(s.full_gem_path, p) } }])
 RUBY
 
-def run(name, id, config, temp)
-  abort "Invalid gem name" unless name.match?(/\A[\w-][\w.-]*\z/)
-  dir = "#{ROOT}/#{MINOR}/tests/#{name}"
-  gems = "#{WORK}/#{name}"
+def install_bundle(dir, gems)
   env = { "BUNDLE_PATH" => gems, "BUNDLE_FORCE_RUBY_PLATFORM" => "true",
           "BUNDLE_IGNORE_CONFIG" => "1", "BUNDLE_GEMFILE" => "#{dir}/Gemfile" }
+  lock = "#{dir}/Gemfile.lock"
+  original = File.binread(lock) if File.file?(lock)
+  env["BUNDLE_FROZEN"] = original ? "true" : "false"
   bundle = lambda do |stage, *args|
     command(stage, "bundle", *args, dir: dir, env: env)
   end
   bundle.call("dependencies", "install")
+  abort "Bundler changed #{lock}" if original && File.binread(lock) != original
+  env["BUNDLE_FROZEN"] = "true"
+  bundle
+end
+
+def run(name, id, config, temp)
+  abort "Invalid gem name" unless name.match?(/\A[\w-][\w.-]*\z/)
+  dir = "#{ROOT}/#{MINOR}/tests/#{name}"
+  gems = "#{WORK}/#{name}"
+  bundle = install_bundle(dir, gems)
   version, target, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
   inputs = fingerprint(dir)
   # Exercise the target installation itself for the minitest experiment.

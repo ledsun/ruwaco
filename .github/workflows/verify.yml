@@ -24,6 +24,7 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - run: bundle install
       - run: bundle exec ruby test/generate_csv_test.rb
+      - run: bundle exec ruby test/run_tests_test.rb
       - run: bundle exec ruby test/runner_test.rb
       - if: github.event_name == 'pull_request'
         run: bundle exec ruby scripts/run_tests.rb

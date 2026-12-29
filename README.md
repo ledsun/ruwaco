@@ -107,6 +107,11 @@ bundle exec ruby scripts/check_static_chromium.rb nokogiri /path/to/nokogiri/rub
 This check runs the same guest test and leaves result recording to the
 reviewer. The additional SQLite file persistence checks run only in Wasmtime.
 
+The first install creates a missing experiment Gemfile.lock. Subsequent
+installs and all `bundle exec` steps use frozen mode so Bundler preserves
+the lockfile used to verify `need-build`. If you change a Gemfile, update
+its lockfile explicitly before rerunning the experiment.
+
 The runner prints stage logs and rewrites results and CSV. Download,
 installation, native test, timeout and ambiguous runtime errors stop the run.
 Discard partial changes from interrupted runs. The ignored `.work/` directory
