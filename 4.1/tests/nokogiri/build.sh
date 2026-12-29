@@ -94,7 +94,6 @@ RUBY
 bundle _4.1.4_ exec rbwasm build --ruby-version 4.1 --target wasm32-unknown-wasip1 \
   --build-profile full -o ruby.wasm
 echo "Wasm: $work/ruby.wasm"
-# Nokogiri's version information uses Gem::Version and Gem::Platform.
 timeout -k 5 180 wasmtime --dir "$test_dir::/test" --dir "$root/scripts::/scripts" \
   --dir "$minitest/lib::/minitest" ruby.wasm --disable-gems -I/minitest \
-  -rrubygems -r/bundle/setup.rb /scripts/guest.rb 4.1.0
+  -r/bundle/setup.rb /scripts/guest.rb 4.1.0

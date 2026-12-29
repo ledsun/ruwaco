@@ -34,7 +34,7 @@ Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
 For example, [sqlite3](4.1/tests/sqlite3/build.sh) and
 [nokogiri](4.1/tests/nokogiri/build.sh) require custom static builds.
 To reproduce the Nokogiri test, run `bash 4.1/tests/nokogiri/build.sh`
-after installing the prerequisites below and `xz-utils`. The script loads
+after installing the prerequisites below and `xz-utils`. The test loads
 RubyGems for version information. The test covers CSS selection in an HTML
 string. Operations that need to duplicate file descriptors are unsupported.
 

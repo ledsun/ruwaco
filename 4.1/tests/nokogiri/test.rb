@@ -1,3 +1,5 @@
+# Nokogiri uses Gem::Version and Gem::Platform for version information.
+require "rubygems"
 require "nokogiri"
 
 class NokogiriTest < Minitest::Test

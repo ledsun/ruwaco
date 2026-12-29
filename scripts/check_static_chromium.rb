@@ -11,8 +11,7 @@ config = ENVIRONMENTS.fetch("chromium-a")
 check_versions(config)
 mounts = [["/test", dir], ["/minitest", "#{MINITEST.full_gem_path}/lib"],
           ["/scripts", "#{ROOT}/scripts"]]
-args = ["--disable-gems", "-I/minitest"]
-args << "-rrubygems" if name == "nokogiri"
 command("static chromium", "node", "scripts/chromium.mjs", config.fetch("version"), wasm,
-        JSON.generate(mounts), *args, "-r/bundle/setup.rb", "/scripts/guest.rb", config.fetch("ruby"),
+        JSON.generate(mounts), "--disable-gems", "-I/minitest", "-r/bundle/setup.rb",
+        "/scripts/guest.rb", config.fetch("ruby"),
         seconds: config.fetch("timeout_seconds"))
