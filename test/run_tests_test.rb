@@ -11,11 +11,17 @@ Bundler.with_unbundled_env do
         spec.summary = "Fixture"
       end
     GEMSPEC
+    File.write("#{dir}/helper.gemspec", File.read("#{dir}/demo.gemspec").sub("demo", "helper"))
     gemfile = "#{dir}/Gemfile"
     lock = "#{dir}/Gemfile.lock"
     gems = "#{dir}/bundle"
-    File.write(gemfile, 'gem "demo", path: "."')
+    File.write(gemfile, <<~GEMFILE)
+      gem "demo", path: "."
+      gem "helper", path: ".", group: :support
+    GEMFILE
     bundle = install_bundle(dir, gems)
+    version, _, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, "demo"))
+    raise "Expected target and support gem" unless version == "1.0" && paths.size == 2
     original = File.binread(lock)
     bundle.call("check frozen mode", "exec", "ruby", "-e", "abort unless Bundler.frozen_bundle?")
     install_bundle(dir, gems)
@@ -38,9 +44,9 @@ Dir.mktmpdir do |dir|
   file = "#{dir}/results.toml"
   verified = { "gem" => "demo", "version" => "1", "test" => "test.rb",
                "environment" => "wasi", "result" => "need-build", "sha256" => fingerprint(dir) }
-  check = lambda do |expected, passed: false, version: "1", environment: "wasi"|
+  check = lambda do |expected, result: "fail", version: "1", environment: "wasi"|
     File.write(file, TomlRB.dump("results" => [verified]))
-    record(dir, "demo", version, environment, passed)
+    record(dir, "demo", version, environment, result)
     rows = TomlRB.load_file(file).fetch("results")
     row = rows.find { |r| r["version"] == version && r["environment"] == environment }
     raise rows.inspect unless row.fetch("result") == expected
@@ -49,7 +55,7 @@ Dir.mktmpdir do |dir|
     end
   end
   check.call("need-build")
-  check.call("pass", passed: true)
+  check.call("pass", result: "pass")
   check.call("fail", version: "2")
   check.call("fail", environment: "other")
   files.each do |name|

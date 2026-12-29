@@ -5,7 +5,7 @@ using the exact gem name. Submit just two files.
 
 ## Gemfile
 
-Use one direct dependency. Leave its version open for the first resolution
+Specify one target gem. Leave its version open for the first resolution
 so Bundler selects a stable release compatible with the host Ruby.
 
 ```ruby
@@ -13,6 +13,9 @@ source "https://rubygems.org"
 
 gem "kramdown"
 ```
+
+If the target requires an undeclared dependency on native Ruby, add it with
+`group: :support` and explain why in a comment. See the [Liquid Gemfile](4.1/tests/liquid/Gemfile).
 
 ## test.rb
 

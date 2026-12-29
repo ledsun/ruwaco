@@ -1,0 +1,6 @@
+source "https://rubygems.org"
+
+gem "liquid"
+
+# Liquid 5.14.1 requires base64 without declaring it.
+gem "base64", group: :support

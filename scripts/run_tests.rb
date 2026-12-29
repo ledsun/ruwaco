@@ -84,7 +84,8 @@ end
 SPECS = <<~'RUBY'
   require "json"
   specs = Bundler.load.specs.reject { |s| s.name == "bundler" }
-  abort "Expected one matching gem" unless Bundler.load.dependencies.map(&:name) == ARGV
+  targets = Bundler.load.dependencies.reject { |dep| dep.groups == [:support] }
+  abort "Expected one matching gem" unless targets.map(&:name) == ARGV
   target = Gem.loaded_specs.fetch(ARGV.first)
   puts JSON.generate([target.version.to_s, target.full_gem_path,
                       specs.flat_map { |s| s.raw_require_paths.map { |p| File.join(s.full_gem_path, p) } }])

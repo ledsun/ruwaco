@@ -41,6 +41,10 @@ string. Operations that need to duplicate file descriptors are unsupported.
 For [Prism](4.1/tests/prism/build.sh), run `bash 4.1/tests/prism/build.sh` to
 link the extension statically and test parsing a local variable assignment.
 
+For [Liquid](4.1/tests/liquid/build.sh), run `bash 4.1/tests/liquid/build.sh` to
+link BigDecimal and StrScan and render a template with the upcase filter.
+Ruby warns that `strscan.so` is already registered. The test passes in both environments.
+
 After a guest failure, the runner retries once if the bundle contains
 `.so` files. It removes them from a temporary copy before mounting the bundle.
 This simulates excluding files during packaging. No `rbwasm pack` flag is
@@ -115,6 +119,7 @@ the path printed after `Wasm:` for that gem.
 bundle exec ruby scripts/check_static_chromium.rb sqlite3 /path/to/sqlite3/ruby.wasm
 bundle exec ruby scripts/check_static_chromium.rb nokogiri /path/to/nokogiri/ruby.wasm
 bundle exec ruby scripts/check_static_chromium.rb prism /path/to/prism/ruby.wasm
+bundle exec ruby scripts/check_static_chromium.rb liquid /path/to/liquid/ruby.wasm
 ```
 
 This check runs the same guest test and leaves result recording to the

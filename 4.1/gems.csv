@@ -1,6 +1,8 @@
 gem,version,environment,result
 kramdown,2.6.1,chromium-a,pass
 kramdown,2.6.1,wasmtime-b,pass
+liquid,5.14.1,chromium-a,need-build
+liquid,5.14.1,wasmtime-b,need-build
 minitest,6.1.0,chromium-a,pass
 minitest,6.1.0,wasmtime-b,pass
 nokogiri,1.20.0,chromium-a,need-build
