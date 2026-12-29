@@ -2,7 +2,7 @@ require "csv"
 require "toml-rb"
 
 module Results
-  HEADER = %w[gem version test environment result].freeze
+  HEADER = %w[gem version environment result].freeze
 
   def self.generate(root)
     rows = Dir["#{root}/tests/*/results.toml"].flat_map do |file|

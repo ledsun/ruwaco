@@ -14,7 +14,7 @@ For example, the [kramdown test](4.1/tests/kramdown/test.rb) converts a Markdown
 heading to HTML. Its result says nothing about other input formats.
 
 Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
-`test`, `environment` and [`result`](#result-values).
+`environment` and [`result`](#result-values).
 
 - [4.1/environments.toml](4.1/environments.toml) defines the shared runtime and archive digest.
 - [4.1/tests/](4.1/tests/) contains a directory per gem with its Gemfile,
