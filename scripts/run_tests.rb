@@ -27,14 +27,24 @@ def command(stage, *args, dir: ROOT, env: {}, seconds: 300)
   abort "#{stage} failed (#{status})"
 end
 
-def prepare(config, temp)
+def check_versions(config)
   c = config
   abort "Wrong Minitest" unless MINITEST.version.to_s == c.fetch("minitest")
   abort "Wrong host Ruby" unless RUBY_VERSION == c.fetch("ruby") && RUBY_PLATFORM == c.fetch("host")
   abort "Wrong Bundler" unless Bundler::VERSION == c.fetch("bundler")
-  version = command("runtime", c.fetch("runtime"), "--version")
-  abort "Wrong runtime" unless version.split.take(2) == c.values_at("runtime", "version")
+  if c.fetch("runtime") == "chromium"
+    %w[playwright @bjorn3/browser_wasi_shim].each do |package|
+      version = JSON.parse(File.read("node_modules/#{package}/package.json")).fetch("version")
+      abort "Wrong #{package}" unless version == c.fetch(File.basename(package))
+    end
+  else
+    version = command("runtime", c.fetch("runtime"), "--version")
+    abort "Wrong runtime" unless version.split.take(2) == c.values_at("runtime", "version")
+  end
+end
 
+def prepare(c, temp)
+  check_versions(c)
   archive = "#{WORK}/#{c.fetch("sha256")}.tar.gz"
   unless File.file?(archive)
     url = "https://github.com/ruby/ruby.wasm/releases/download/#{c.fetch("ruby_wasm")}/ruby-#{MINOR}-#{c.fetch("target")}-#{c.fetch("profile")}.tar.gz"
@@ -102,14 +112,29 @@ def run(name, id, config, temp)
     abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
     "-I#{path.sub(gems, "/bundle")}"
   end
-  passed = command("wasm", config.fetch("runtime"), "--dir", "#{temp}/usr::/usr",
-                   "--dir", "#{gems}::/bundle", "--dir", "#{dir}::/test",
-                   "--dir", "#{framework}::/minitest",
-                   "--dir", "#{ROOT}/scripts::/scripts", "#{temp}/usr/local/bin/ruby",
-                   "--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby"),
+  passed = command("wasm", *guest_command(config, temp, dir, framework, gems, includes),
                    seconds: config.fetch("timeout_seconds"))
   abort "Inputs changed during test" unless inputs == fingerprint(dir)
   record(dir, name, version, id, passed)
+end
+
+def guest_command(config, temp, dir, framework, gems, includes)
+  wasm = "#{temp}/usr/local/bin/ruby"
+  args = ["--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby")]
+  mounts = [["/test", dir], ["/minitest", framework], ["/scripts", "#{ROOT}/scripts"]]
+  if config.fetch("runtime") == "chromium"
+    mounts << ["/usr/local/lib/ruby", "#{temp}/usr/local/lib/ruby"]
+    includes.each do |flag|
+      path = flag.delete_prefix("-I")
+      host = path.sub("/bundle", gems)
+      mounts << [path, host] if File.directory?(host)
+    end
+    ["node", "scripts/chromium.mjs", config.fetch("version"), wasm, JSON.generate(mounts), *args]
+  else
+    mounts += [["/usr", "#{temp}/usr"], ["/bundle", gems]]
+    dirs = mounts.flat_map { |guest, host| ["--dir", "#{host}::#{guest}"] }
+    [config.fetch("runtime"), *dirs, wasm, *args]
+  end
 end
 
 def plan
@@ -128,17 +153,18 @@ def plan
           ENVIRONMENTS
         end
   abort "Existing environments are immutable" unless old <= ENVIRONMENTS
-  all = changed.any? { |p| p.match?(%r{\A(scripts/(?!generate_csv.rb)|Gemfile|\.github/workflows/)}) }
+  all = changed.any? { |p| p.match?(%r{\A(scripts/(?!generate_csv.rb)|package(?:-lock)?\.json|Gemfile|\.github/workflows/)}) }
   affected = names.select { |name| changed.any? { |p| p.start_with?("#{MINOR}/tests/#{name}/") } }
   ACTIVE_ENVIRONMENTS.keys.to_h { |id| [id, all || !old.key?(id) ? names : affected] }
 end
 
 return unless $PROGRAM_NAME == __FILE__
 
+ACTIVE_ENVIRONMENTS.fetch(ENV["RUWACO_ENV"]) if ENV["RUWACO_ENV"]
 $stdout.sync = true
 Bundler.with_unbundled_env do
   plan.each do |id, names|
-    next if names.empty?
+    next if names.empty? || (ENV["RUWACO_ENV"] && id != ENV["RUWACO_ENV"])
 
     config = ENVIRONMENTS.fetch(id)
     Dir.mktmpdir do |temp|

@@ -17,6 +17,11 @@ jobs:
       - uses: bytecodealliance/actions/wasmtime/setup@v1
         with:
           version: v30.0.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: bundle install
       - run: bundle exec ruby test/generate_csv_test.rb
       - run: bundle exec ruby test/runner_test.rb

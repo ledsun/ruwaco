@@ -1,4 +1,14 @@
 [[results]]
+environment = "chromium-a"
+gem = "rack"
+result = "pass"
+test = "test.rb"
+version = "3.2.9"
+[results.sha256]
+Gemfile = "85714fdf4e01ef9a6bf6c6330f06ebe76a919000fff700b02986fb5eef76a12c"
+"Gemfile.lock" = "f818b001f625b082fac2d6d6f7ce12544c9b45bff170edf7aa7ed3feb8cf6e58"
+"test.rb" = "ba28e79eee083a11532b98abb3fbb6461180a3dc415dd36f85627ae0fc26c5f9"
+[[results]]
 environment = "wasmtime-b"
 gem = "rack"
 result = "pass"

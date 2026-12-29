@@ -54,18 +54,28 @@ installation hooks and native tests execute arbitrary code on the host.
 On Ubuntu, install build-essential, pkg-config, patch, curl, tar and
 zlib1g-dev, plus Ruby 4.1.0 with development headers. Install the
 [Wasmtime 30.0.2 CLI](https://github.com/bytecodealliance/wasmtime/releases/tag/v30.0.2)
-on PATH. From the repository root run
+on PATH. For Chromium, install Node.js 24. From the repository root run
 
 ```sh
 gem install bundler -v 4.1.4
 bundle install
+npm ci
+npx playwright install --with-deps --only-shell chromium
 bundle exec ruby scripts/run_tests.rb kramdown
 bundle exec ruby scripts/run_tests.rb
 ```
 
-Omit gem names for all tests. The active environment, `wasmtime-b`, uses
+Omit gem names for all tests. Both environments run by default. To select one,
+set `RUWACO_ENV=wasmtime-b` or `RUWACO_ENV=chromium-a`. For example, after
+installing the browser dependencies you can run Chromium alone with
+
+```sh
+RUWACO_ENV=chromium-a bundle exec ruby scripts/run_tests.rb rack
+```
+
+Each environment uses
 Minitest 6.1.0 from the root bundle. The minitest experiment uses its own
-matching installation. Both platforms run [the same runner](scripts/runner.rb)
+matching installation. All platforms run [the same runner](scripts/runner.rb)
 with one worker and explicit `Minitest.run`. Empty suites and skips stop
 verification.
 
@@ -79,12 +89,30 @@ Native extensions built for the host cannot run as Wasm extensions.
 The experiment covers this particular loading method, including its limitations
 for gems that depend on RubyGems activation.
 
+In `chromium-a`, Playwright starts Chromium Headless Shell. The page runs
+the same Ruby binary with `@bjorn3/browser_wasi_shim`. Its in-memory filesystem
+contains the Ruby library tree, resolved gem require paths, Minitest, scripts
+and test directory. Only regular files and directories are copied. Each run
+starts fresh. DOM integration and persistent browser storage are outside the
+scope of these tests.
+
+To verify a static build in Chromium, first run the gem's `build.sh` and use
+the path printed after `Wasm:` for that gem.
+
+```sh
+bundle exec ruby scripts/check_static_chromium.rb sqlite3 /path/to/sqlite3/ruby.wasm
+bundle exec ruby scripts/check_static_chromium.rb nokogiri /path/to/nokogiri/ruby.wasm
+```
+
+This check runs the same guest test and leaves result recording to the
+reviewer. The additional SQLite file persistence checks run only in Wasmtime.
+
 The runner prints stage logs and rewrites results and CSV. Download,
 installation, native test, timeout and ambiguous runtime errors stop the run.
 Discard partial changes from interrupted runs. The ignored `.work/` directory
 holds downloaded files and installed bundles. Use a fresh checkout for a clean run.
 
-To check guest exit reporting with Wasmtime, run `bundle exec ruby test/runner_test.rb`.
+To check guest exit reporting in both environments, run `bundle exec ruby test/runner_test.rb`.
 To regenerate the CSV or test its generator separately run
 
 ```sh
@@ -94,7 +122,7 @@ bundle exec ruby test/generate_csv_test.rb
 
 ## Contribute
 
-Add two files and open a pull request. CI handles Wasmtime and produces
+Add two files and open a pull request. CI runs Wasmtime and Chromium and produces
 an artifact for review. See [Contributing](CONTRIBUTING.md).
 
 ## License
