@@ -64,15 +64,15 @@ def fingerprint(dir)
   end
 end
 
-def record(dir, name, version, id, passed)
+def record(dir, name, version, id, result)
   file = "#{dir}/results.toml"
   entries = File.exist?(file) ? TomlRB.load_file(file).fetch("results") : []
   row = { "gem" => name, "version" => version, "test" => "test.rb", "environment" => id,
-          "result" => passed ? "pass" : "fail",
+          "result" => result,
           "sha256" => fingerprint(dir) }
   key = %w[gem version test environment]
   previous, entries = entries.partition { |old| old.values_at(*key) == row.values_at(*key) }
-  if !passed && row["sha256"].key?("build.sh") &&
+  if result == "fail" && row["sha256"].key?("build.sh") &&
      previous.any? { |old| old["result"] == "need-build" && old["sha256"] == row["sha256"] }
     row["result"] = "need-build"
   end
@@ -122,10 +122,29 @@ def run(name, id, config, temp)
     abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
     "-I#{path.sub(gems, "/bundle")}"
   end
-  passed = command("wasm", *guest_command(config, temp, dir, framework, gems, includes),
-                   seconds: config.fetch("timeout_seconds"))
+  result = wasm_result(gems) do |bundle_dir|
+    command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, includes),
+            seconds: config.fetch("timeout_seconds"))
+  end
   abort "Inputs changed during test" unless inputs == fingerprint(dir)
-  record(dir, name, version, id, passed)
+  record(dir, name, version, id, result)
+end
+
+def wasm_result(gems)
+  return "pass" if yield gems
+
+  extensions = Dir.glob("**/*.so", base: gems, flags: File::FNM_DOTMATCH).select do |path|
+    File.file?(File.join(gems, path))
+  end
+  return "fail" if extensions.empty?
+
+  puts "== retry without **/*.so in /bundle"
+  Dir.mktmpdir do |temp|
+    filtered = File.join(temp, "bundle")
+    FileUtils.cp_r(gems, filtered)
+    extensions.each { |path| File.unlink(File.join(filtered, path)) }
+    yield(filtered) ? "pack-exclude" : "fail"
+  end
 end
 
 def guest_command(config, temp, dir, framework, gems, includes)

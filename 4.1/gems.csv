@@ -5,12 +5,12 @@ minitest,6.1.0,chromium-a,pass
 minitest,6.1.0,wasmtime-b,pass
 nokogiri,1.20.0,chromium-a,need-build
 nokogiri,1.20.0,wasmtime-b,need-build
-parser,3.3.14.0,chromium-a,need-build
-parser,3.3.14.0,wasmtime-b,need-build
+parser,3.3.14.0,chromium-a,pack-exclude
+parser,3.3.14.0,wasmtime-b,pack-exclude
 prism,2.3.0,chromium-a,need-build
 prism,2.3.0,wasmtime-b,need-build
-racc,1.8.1,chromium-a,need-build
-racc,1.8.1,wasmtime-b,need-build
+racc,1.8.1,chromium-a,pack-exclude
+racc,1.8.1,wasmtime-b,pack-exclude
 rack,3.2.9,chromium-a,pass
 rack,3.2.9,wasmtime-b,pass
 rexml,3.5.3,chromium-a,pass

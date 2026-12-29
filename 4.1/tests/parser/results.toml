@@ -1,7 +1,7 @@
 [[results]]
 environment = "chromium-a"
 gem = "parser"
-result = "need-build"
+result = "pack-exclude"
 test = "test.rb"
 version = "3.3.14.0"
 [results.sha256]
@@ -12,7 +12,7 @@ Gemfile = "04986dbb4542852cb4b0beb503f8183d2116dfb851e199db6a2d441ade840f6c"
 [[results]]
 environment = "wasmtime-b"
 gem = "parser"
-result = "need-build"
+result = "pack-exclude"
 test = "test.rb"
 version = "3.3.14.0"
 [results.sha256]

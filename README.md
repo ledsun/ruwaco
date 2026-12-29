@@ -27,8 +27,9 @@ Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
 | `result` | Meaning |
 |---|---|
 | `pass` | The test passed on native Ruby and in the standard Wasm environment. |
+| `pack-exclude` | The standard Wasm run failed, then passed with the same Ruby binary after excluding `**/*.so` from the gem bundle. |
 | `need-build` | The standard Wasm run failed, but the same test passed with a custom build for that environment. |
-| `fail` | The native test passed, the standard Wasm guest reported failure, and no matching successful custom build is recorded. |
+| `fail` | The native test passed, the standard Wasm guest reported failure, and neither a successful exclusion retry nor a matching successful custom build is recorded. |
 
 For example, [sqlite3](4.1/tests/sqlite3/build.sh) and
 [nokogiri](4.1/tests/nokogiri/build.sh) require custom static builds.
@@ -40,9 +41,15 @@ string. Operations that need to duplicate file descriptors are unsupported.
 For [Prism](4.1/tests/prism/build.sh), run `bash 4.1/tests/prism/build.sh` to
 link the extension statically and test parsing a local variable assignment.
 
-[parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)
-share a build script that statically links `racc/cparse`. Run
-`bash 4.1/tests/parser/build.sh` to test Ruby 3.3 syntax on Ruby 4.1.
+After a guest failure, the runner retries once if the bundle contains
+`.so` files. It removes them from a temporary copy before mounting the bundle.
+This simulates excluding files during packaging. No `rbwasm pack` flag is
+required. A successful retry takes precedence over a verified custom build.
+For example, [parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)
+use Racc's Ruby implementation when the host's `racc/cparse.so` is absent.
+
+Both tests also work with a statically linked `racc/cparse`. To reproduce
+that alternative, run `bash 4.1/tests/parser/build.sh` for parser.
 Reuse the printed Wasm path to test Racc's grammar and token parsing in Wasmtime.
 
 ```sh
@@ -54,7 +61,7 @@ wasmtime --dir 4.1/tests/racc::/test --dir scripts::/scripts \
 The CSV copies `result` directly from each gem's `results.toml`.
 Record `need-build` only after verifying the custom build and include the
 SHA-256 of `build.sh` alongside the other input hashes. The runner does
-not execute custom builds. A failed standard rerun retains `need-build`
+not execute custom builds. If neither run passes, the runner retains `need-build`
 only for the same gem, version, test and environment with unchanged inputs
 and build script. A successful standard rerun records `pass`.
 

@@ -1,5 +1,34 @@
 require_relative "../scripts/run_tests"
 
+Dir.mktmpdir do |gems|
+  attempts = []
+  raise unless wasm_result(gems) { |path| attempts << path; nil } == "fail"
+  raise unless attempts == [gems]
+
+  Dir.mkdir("#{gems}/lib")
+  File.write("#{gems}/lib/parser.rb", "ruby")
+  File.write("#{gems}/lib/parser.so", "native")
+  raise unless wasm_result(gems) { |path| path == gems } == "pass"
+
+  result = wasm_result(gems) do |path|
+    raise unless File.read("#{path}/lib/parser.rb") == "ruby"
+    !File.exist?("#{path}/lib/parser.so")
+  end
+  raise unless result == "pack-exclude"
+  raise unless File.read("#{gems}/lib/parser.so") == "native"
+  raise unless wasm_result(gems) { false } == "fail"
+
+  File.write("#{gems}/Gemfile", "")
+  File.write("#{gems}/Gemfile.lock", "")
+  File.write("#{gems}/test.rb", "")
+  File.write("#{gems}/build.sh", "")
+  %w[need-build fail pack-exclude].each do |outcome|
+    record(gems, "example", "1", "test", outcome)
+    row = TomlRB.load_file("#{gems}/results.toml").fetch("results").fetch(0)
+    raise unless row.fetch("result") == (outcome == "fail" ? "need-build" : outcome)
+  end
+end
+
 Bundler.with_unbundled_env do
   ACTIVE_ENVIRONMENTS.each_value do |config|
     Dir.mktmpdir do |temp|
