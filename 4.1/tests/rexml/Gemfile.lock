@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    rexml (3.5.3)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  rexml
+
+CHECKSUMS
+  rexml (3.5.3) sha256=ba00c7031849b0b8a9f5d950da713c806fef2aee7e74e8f44f1320d9b261d510
+
+BUNDLED WITH
+  4.1.4

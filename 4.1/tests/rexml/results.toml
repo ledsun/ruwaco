@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-a"
+gem = "rexml"
+result = "pass"
+test = "test.rb"
+version = "3.5.3"
+[results.sha256]
+Gemfile = "695311fc3e445d2af0202fd70fd47bbc2a7e6c61a9cf8d154865eb3c9c39f8c9"
+"Gemfile.lock" = "c6ffbcca1bf992647f9360891af42cc61b65e57e58998b30b40d39124605933a"
+"test.rb" = "f7026fe3d287b3c0b58c2e6c78ee718ad376752fe08777e2fb2650ab958a79c4"
+[[results]]
+environment = "wasmtime-b"
+gem = "rexml"
+result = "pass"
+test = "test.rb"
+version = "3.5.3"
+[results.sha256]
+Gemfile = "695311fc3e445d2af0202fd70fd47bbc2a7e6c61a9cf8d154865eb3c9c39f8c9"
+"Gemfile.lock" = "c6ffbcca1bf992647f9360891af42cc61b65e57e58998b30b40d39124605933a"
+"test.rb" = "f7026fe3d287b3c0b58c2e6c78ee718ad376752fe08777e2fb2650ab958a79c4"

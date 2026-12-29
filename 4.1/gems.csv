@@ -7,6 +7,8 @@ nokogiri,1.20.0,test.rb,chromium-a,need-build
 nokogiri,1.20.0,test.rb,wasmtime-b,need-build
 rack,3.2.9,test.rb,chromium-a,pass
 rack,3.2.9,test.rb,wasmtime-b,pass
+rexml,3.5.3,test.rb,chromium-a,pass
+rexml,3.5.3,test.rb,wasmtime-b,pass
 sqlite3,2.12.0,test.rb,chromium-a,need-build
 sqlite3,2.12.0,test.rb,wasmtime-b,need-build
 thor,1.5.0,test.rb,chromium-a,pass
