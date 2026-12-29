@@ -40,6 +40,17 @@ string. Operations that need to duplicate file descriptors are unsupported.
 For [Prism](4.1/tests/prism/build.sh), run `bash 4.1/tests/prism/build.sh` to
 link the extension statically and test parsing a local variable assignment.
 
+[parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)
+share a build script that statically links `racc/cparse`. Run
+`bash 4.1/tests/parser/build.sh` to test Ruby 3.3 syntax on Ruby 4.1.
+Reuse the printed Wasm path to test Racc's grammar and token parsing in Wasmtime.
+
+```sh
+wasmtime --dir 4.1/tests/racc::/test --dir scripts::/scripts \
+  --dir "$(bundle info --path minitest)/lib::/minitest" /path/to/ruby.wasm \
+  --disable-gems -I/minitest -r/bundle/setup.rb /scripts/guest.rb 4.1.0
+```
+
 The CSV copies `result` directly from each gem's `results.toml`.
 Record `need-build` only after verifying the custom build and include the
 SHA-256 of `build.sh` alongside the other input hashes. The runner does
@@ -107,6 +118,8 @@ the path printed after `Wasm:` for that gem.
 bundle exec ruby scripts/check_static_chromium.rb sqlite3 /path/to/sqlite3/ruby.wasm
 bundle exec ruby scripts/check_static_chromium.rb nokogiri /path/to/nokogiri/ruby.wasm
 bundle exec ruby scripts/check_static_chromium.rb prism /path/to/prism/ruby.wasm
+bundle exec ruby scripts/check_static_chromium.rb parser /path/to/parser/ruby.wasm
+bundle exec ruby scripts/check_static_chromium.rb racc /path/to/parser/ruby.wasm
 ```
 
 This check runs the same guest test and leaves result recording to the

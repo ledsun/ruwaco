@@ -1,0 +1,22 @@
+[[results]]
+environment = "chromium-a"
+gem = "racc"
+result = "need-build"
+test = "test.rb"
+version = "1.8.1"
+[results.sha256]
+Gemfile = "5aa22c00abe5f744eadcdcea87d4f725f70834aecbf83d706fae6349c8c632b9"
+"Gemfile.lock" = "9f753d64c05d275d55a8a9a9f634b6a0e6f9d6e5af3958b4275c760412ee2d49"
+"build.sh" = "182fdfaf04b050171cf1adf431ef4b9f0342e87feb1694b6046f63e07250e8ff"
+"test.rb" = "8d31f4e9a7676590deb8884bbcc6784c388846af38b364ba3f90ad02dc92fc23"
+[[results]]
+environment = "wasmtime-b"
+gem = "racc"
+result = "need-build"
+test = "test.rb"
+version = "1.8.1"
+[results.sha256]
+Gemfile = "5aa22c00abe5f744eadcdcea87d4f725f70834aecbf83d706fae6349c8c632b9"
+"Gemfile.lock" = "9f753d64c05d275d55a8a9a9f634b6a0e6f9d6e5af3958b4275c760412ee2d49"
+"build.sh" = "182fdfaf04b050171cf1adf431ef4b9f0342e87feb1694b6046f63e07250e8ff"
+"test.rb" = "8d31f4e9a7676590deb8884bbcc6784c388846af38b364ba3f90ad02dc92fc23"
