@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ruwaco の gem 互換性検証"
+  short_description: "Ruby gem を Wasmtime と Chromium で検証し、結果を記録する"
+  default_prompt: "$ruwaco-gem-compatibility を使って liquid の互換性を再検証して。"
