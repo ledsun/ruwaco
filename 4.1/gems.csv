@@ -1,4 +1,6 @@
 gem,version,environment,result
+bigdecimal,4.1.4,chromium-a,need-build
+bigdecimal,4.1.4,wasmtime-b,need-build
 kramdown,2.6.1,chromium-a,pass
 kramdown,2.6.1,wasmtime-b,pass
 liquid,5.14.1,chromium-a,need-build

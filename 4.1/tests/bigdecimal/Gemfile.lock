@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    bigdecimal (4.1.4)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  bigdecimal
+
+CHECKSUMS
+  bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
+
+BUNDLED WITH
+  4.1.4
