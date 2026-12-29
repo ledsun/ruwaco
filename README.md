@@ -36,6 +36,10 @@ To reproduce the Nokogiri test, run `bash 4.1/tests/nokogiri/build.sh`
 after installing the prerequisites below and `xz-utils`. The script loads
 RubyGems for version information. The test covers CSS selection in an HTML
 string. Operations that need to duplicate file descriptors are unsupported.
+
+For [Prism](4.1/tests/prism/build.sh), run `bash 4.1/tests/prism/build.sh` to
+link the extension statically and test parsing a local variable assignment.
+
 The CSV copies `result` directly from each gem's `results.toml`.
 Record `need-build` only after verifying the custom build and include the
 SHA-256 of `build.sh` alongside the other input hashes. The runner does
@@ -102,6 +106,7 @@ the path printed after `Wasm:` for that gem.
 ```sh
 bundle exec ruby scripts/check_static_chromium.rb sqlite3 /path/to/sqlite3/ruby.wasm
 bundle exec ruby scripts/check_static_chromium.rb nokogiri /path/to/nokogiri/ruby.wasm
+bundle exec ruby scripts/check_static_chromium.rb prism /path/to/prism/ruby.wasm
 ```
 
 This check runs the same guest test and leaves result recording to the

@@ -1,0 +1,22 @@
+[[results]]
+environment = "chromium-a"
+gem = "prism"
+result = "need-build"
+test = "test.rb"
+version = "2.3.0"
+[results.sha256]
+Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
+"Gemfile.lock" = "c4b1611bb56e3bda6026aa9fa096e4295580a6ad47e5814561fa0db0e8301e04"
+"build.sh" = "c2952e4262da68f60cf9eb51b05b322172c6c212d6e07723c6fa99e93da71341"
+"test.rb" = "33ee05e348e3c171f238f034e77341710fafd304a783a66e122baa275bc0f2db"
+[[results]]
+environment = "wasmtime-b"
+gem = "prism"
+result = "need-build"
+test = "test.rb"
+version = "2.3.0"
+[results.sha256]
+Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
+"Gemfile.lock" = "c4b1611bb56e3bda6026aa9fa096e4295580a6ad47e5814561fa0db0e8301e04"
+"build.sh" = "c2952e4262da68f60cf9eb51b05b322172c6c212d6e07723c6fa99e93da71341"
+"test.rb" = "33ee05e348e3c171f238f034e77341710fafd304a783a66e122baa275bc0f2db"
