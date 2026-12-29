@@ -30,8 +30,12 @@ Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
 | `need-build` | The standard Wasm run failed, but the same test passed with a custom build for that environment. |
 | `fail` | The native test passed, the standard Wasm guest reported failure, and no matching successful custom build is recorded. |
 
-For example, [sqlite3](4.1/tests/sqlite3/build.sh) requires
-a custom static build to pass the recorded tests.
+For example, [sqlite3](4.1/tests/sqlite3/build.sh) and
+[nokogiri](4.1/tests/nokogiri/build.sh) require custom static builds.
+To reproduce the Nokogiri test, run `bash 4.1/tests/nokogiri/build.sh`
+after installing the prerequisites below and `xz-utils`. The script loads
+RubyGems for version information. The test covers CSS selection in an HTML
+string. Operations that need to duplicate file descriptors are unsupported.
 The CSV copies `result` directly from each gem's `results.toml`.
 Record `need-build` only after verifying the custom build and include the
 SHA-256 of `build.sh` alongside the other input hashes. The runner does

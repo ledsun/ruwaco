@@ -1,7 +1,7 @@
 gem,version,test,environment,result
 kramdown,2.6.1,test.rb,wasmtime-b,pass
 minitest,6.1.0,test.rb,wasmtime-b,pass
-nokogiri,1.20.0,test.rb,wasmtime-b,fail
+nokogiri,1.20.0,test.rb,wasmtime-b,need-build
 rack,3.2.9,test.rb,wasmtime-b,pass
 sqlite3,2.12.0,test.rb,wasmtime-b,need-build
 thor,1.5.0,test.rb,wasmtime-b,pass
