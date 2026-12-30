@@ -1,5 +1,15 @@
 require_relative "../scripts/run_tests"
 
+wasmtime = ENVIRONMENTS.fetch("wasmtime-b")
+legacy = wasmtime.except("source", "artifact", "binary", "stdlib").merge(
+  "target" => "wasm32-unknown-wasip1", "profile" => "full"
+)
+old = { "wasmtime-b" => legacy, "chromium-a" => legacy.merge("runtime" => "chromium") }
+raise unless compatible_environments?(old, ENVIRONMENTS)
+raise if compatible_environments?(old, ENVIRONMENTS.except("wasmtime-b"))
+raise if compatible_environments?(ENVIRONMENTS, ENVIRONMENTS.except("chromium-b"))
+raise if compatible_environments?(old, ENVIRONMENTS.merge("wasmtime-b" => wasmtime.merge("binary" => "other")))
+
 Bundler.with_unbundled_env do
   Dir.mktmpdir do |dir|
     # A local dependency keeps the first resolution independent of RubyGems.org.

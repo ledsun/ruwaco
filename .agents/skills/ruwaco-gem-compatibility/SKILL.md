@@ -27,7 +27,7 @@ dir="4.1/tests/$gem_name"
 bundle exec ruby scripts/run_tests.rb "$gem_name"
 ```
 
-既定で両環境を実行する。片方に絞る場合は `RUWACO_ENV=wasmtime-b` または `RUWACO_ENV=chromium-a` を付ける。終了コードだけで判断せず、各環境のログと `results.toml` を照合する。
+既定で両環境を実行する。片方に絞る場合は `RUWACO_ENV=wasmtime-b` または `RUWACO_ENV=chromium-b` を付ける。終了コードだけで判断せず、各環境のログと `results.toml` を照合する。
 
 - 標準実行の成功は `pass`。ゲスト失敗時にランナーが自動で行う `**/*.so` 除外で成功すれば `pack-exclude`。どちらもカスタムビルドより優先する。
 - インストール、ネイティブテスト、タイムアウト、終了判定の異常は検証未完了。原因を直して再実行する。中断前の部分更新や過去の記録を今回の結果として扱わない。

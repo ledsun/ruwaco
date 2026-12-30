@@ -1,9 +1,13 @@
+# Paths are relative to the extracted archive or npm package.
+# SHA-256 covers the GitHub archive or the npm Wasm binary.
 [wasmtime-b]
 ruby = "4.1.0"
 bundler = "4.1.4"
 ruby_wasm = "2.11.1"
-target = "wasm32-unknown-wasip1"
-profile = "full"
+source = "github-release"
+artifact = "ruby-4.1-wasm32-unknown-wasip1-full.tar.gz"
+binary = "usr/local/bin/ruby"
+stdlib = "mounted"
 sha256 = "94bba7935f4926bb5121f3638a41966f5ca580bad5acef38e74c80c181e948c3"
 runtime = "wasmtime"
 version = "30.0.2"
@@ -12,13 +16,15 @@ gems = "ruby platform, require paths only, --disable-gems"
 timeout_seconds = 180
 minitest = "6.1.0"
 
-[chromium-a]
+[chromium-b]
 ruby = "4.1.0"
 bundler = "4.1.4"
 ruby_wasm = "2.11.1"
-target = "wasm32-unknown-wasip1"
-profile = "full"
-sha256 = "94bba7935f4926bb5121f3638a41966f5ca580bad5acef38e74c80c181e948c3"
+source = "npm"
+artifact = "@ruby/4.1-wasm-wasi"
+binary = "dist/ruby+stdlib.wasm"
+stdlib = "embedded"
+sha256 = "5d426a71f31bb6b2b2e243c6d09c11ef295d7b968b0e22c7a8bc025bcff090d2"
 runtime = "chromium"
 version = "141.0.7390.37"
 host = "x86_64-linux"

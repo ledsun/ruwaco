@@ -30,20 +30,25 @@ Dir.mktmpdir do |gems|
 end
 
 Bundler.with_unbundled_env do
-  ACTIVE_ENVIRONMENTS.each_value do |config|
+  ENVIRONMENTS.each_value do |config|
     Dir.mktmpdir do |temp|
       prepare(config, temp)
       Dir.mkdir("#{temp}/test")
-      command = guest_command(config, temp, "#{temp}/test", "#{MINITEST.full_gem_path}/lib", temp, [])
+      Dir.mkdir("#{temp}/lib")
+      File.write("#{temp}/lib/fixture.rb", "FIXTURE = 42")
+      mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
+      command = guest_command(config, temp, "#{temp}/test", "#{MINITEST.full_gem_path}/lib",
+                              temp, ["-I#{mount}/lib"])
 
       {
-        "assert true" => [0, "1 runs, 1 assertions"],
+        "assert_equal 42, FIXTURE" => [0, "1 runs, 1 assertions"],
         "flunk" => [1, "RUWACO_EXIT=1"],
         "raise 'unexpected'" => [1, "RUWACO_EXIT=1"],
         "skip" => [1, "Skipped tests"],
         nil => [1, "No tests ran"]
       }.each do |body, (code, message)|
         File.write("#{temp}/test/test.rb", <<~TEST)
+          require "fixture"
           class ExampleTest < Minitest::Test
             #{ "def test_example = (#{body})" if body }
           end

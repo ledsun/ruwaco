@@ -1,5 +1,5 @@
 [[results]]
-environment = "chromium-a"
+environment = "chromium-b"
 gem = "sqlite3"
 result = "need-build"
 test = "test.rb"

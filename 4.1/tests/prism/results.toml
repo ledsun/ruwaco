@@ -1,5 +1,5 @@
 [[results]]
-environment = "chromium-a"
+environment = "chromium-b"
 gem = "prism"
 result = "need-build"
 test = "test.rb"

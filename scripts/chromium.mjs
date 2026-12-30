@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 
 const [version, wasm, mounts, ...args] = process.argv.slice(2);
+const npm = args[0] === "--npm";
+if (npm) args.shift();
 const shim = "node_modules/@bjorn3/browser_wasi_shim/dist";
 
 function tree(path) {
@@ -26,6 +28,8 @@ try {
   await page.route("**/*", route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html>" });
+    if (path === "/vm.js")
+      return route.fulfill({ contentType: "text/javascript", path: "node_modules/@ruby/wasm-wasi/dist/index.umd.js" });
     if (path.startsWith("/ruby/")) {
       const offset = Number(path.slice(6)) * size;
       return route.fulfill({ body: binary.subarray(offset, offset + size) });
@@ -35,8 +39,9 @@ try {
     return route.abort();
   });
   await page.goto("https://ruwaco.invalid/");
+  if (npm) await page.addScriptTag({ url: "/vm.js" });
   const files = JSON.parse(mounts).map(([guest, host]) => [guest, tree(host)]);
-  const result = await page.evaluate(async ({ files, args, chunks }) => {
+  const result = await page.evaluate(async ({ files, args, chunks, npm }) => {
     const { WASI, File, Directory, OpenFile, PreopenDirectory, ConsoleStdout } = await import("/index.js");
     function contents(entries) {
       return new Map(entries.map(([name, data]) => [name, typeof data === "string"
@@ -63,12 +68,34 @@ try {
     ]);
     const parts = [];
     for (let i = 0; i < chunks; i++) parts.push(await (await fetch("/ruby/" + i)).arrayBuffer());
-    const { instance } = await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(), {
+    const bytes = await new Blob(parts).arrayBuffer();
+    if (npm) {
+      // The npm module is a reactor. RubyVM supplies the JS imports and initializes Ruby.
+      const { RubyVM } = globalThis["ruby-wasm-wasi"];
+      // Pass the script and its arguments through ARGV, just as the CLI does.
+      const { vm } = await RubyVM.instantiateModule({
+        module: await WebAssembly.compile(bytes), wasip1: wasi,
+        args: ["ruby", ...args.slice(0, -2), "-e_=0", "--", ...args.slice(-2)],
+      });
+      const code = vm.eval(`
+        begin
+          load ARGV.shift
+          0
+        rescue SystemExit => error
+          error.status
+        ensure
+          $stdout.flush
+          $stderr.flush
+        end
+      `).toString();
+      return { code: Number(code), output: output + decoder.decode() };
+    }
+    const { instance } = await WebAssembly.instantiate(bytes, {
       wasi_snapshot_preview1: wasi.wasiImport,
     });
     const code = wasi.start(instance);
     return { code, output: output + decoder.decode() };
-  }, { files, args, chunks });
+  }, { files, args, chunks, npm });
   process.stdout.write(result.output);
   process.exitCode = result.code;
 } finally {

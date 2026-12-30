@@ -1,5 +1,5 @@
 [[results]]
-environment = "chromium-a"
+environment = "chromium-b"
 gem = "kramdown"
 result = "pass"
 test = "test.rb"

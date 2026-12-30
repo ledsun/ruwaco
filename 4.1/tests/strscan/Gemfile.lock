@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    strscan (3.2.1)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  strscan
+
+CHECKSUMS
+  strscan (3.2.1) sha256=4cc1ca69281dbf5d2c217ae3398757e6e9b85dc454dd123cbe06323d07d58895
+
+BUNDLED WITH
+  4.1.4

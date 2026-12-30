@@ -1,5 +1,5 @@
 [[results]]
-environment = "chromium-a"
+environment = "chromium-b"
 gem = "parser"
 result = "pack-exclude"
 test = "test.rb"

@@ -8,6 +8,18 @@ Every experiment counts, even when it fails.
 
 ## Read the data
 
+The **Chromium baseline is `ruby+stdlib.wasm`** from npm.
+Choose the environment that matches your deployment.
+
+| Environment | Standard Ruby 4.1.0 runtime | Standard library |
+|---|---|---|
+| `chromium-b` | `@ruby/4.1-wasm-wasi@2.11.1` · `dist/ruby+stdlib.wasm` | Embedded |
+| `wasmtime-b` | Official WASI Preview 1 full archive · `usr/local/bin/ruby` | Mounted from the archive |
+
+In [environments.toml](4.1/environments.toml), `source` and `artifact` identify
+the distribution, `binary` locates the executable inside it, and `stdlib`
+indicates whether the standard library is embedded or mounted separately.
+
 Start with the [Ruby 4.1 CSV](4.1/gems.csv). When assessing a Gemfile.lock,
 match the gem name **and version**, then check the test and environment.
 For example, the [kramdown test](4.1/tests/kramdown/test.rb) converts a Markdown
@@ -16,7 +28,7 @@ heading to HTML. Its result says nothing about other input formats.
 Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
 `environment` and [`result`](#result-values).
 
-- [4.1/environments.toml](4.1/environments.toml) defines the shared runtime and archive digest.
+- [4.1/environments.toml](4.1/environments.toml) pins each runtime and its SHA-256 digest.
 - [4.1/tests/](4.1/tests/) contains a directory per gem with its Gemfile,
   lockfile, smoke test and results.toml. Each result includes input SHA-256
   hashes. For older results, find the matching files in version control.
@@ -85,11 +97,11 @@ bundle exec ruby scripts/run_tests.rb
 ```
 
 Omit gem names for all tests. Both environments run by default. To select one,
-set `RUWACO_ENV=wasmtime-b` or `RUWACO_ENV=chromium-a`. For example, after
+set `RUWACO_ENV=wasmtime-b` or `RUWACO_ENV=chromium-b`. For example, after
 installing the browser dependencies you can run Chromium alone with
 
 ```sh
-RUWACO_ENV=chromium-a bundle exec ruby scripts/run_tests.rb rack
+RUWACO_ENV=chromium-b bundle exec ruby scripts/run_tests.rb rack
 ```
 
 Each environment uses
@@ -98,7 +110,7 @@ matching installation. All platforms run [the same runner](scripts/runner.rb)
 with one worker and explicit `Minitest.run`. Empty suites and skips stop
 verification.
 
-The runner downloads the
+For `wasmtime-b`, the runner downloads the
 [official ruby.wasm 2.11.1 full WASI Preview 1 archive](https://github.com/ruby/ruby.wasm/releases/tag/2.11.1),
 checks its digest and extracts it. Wasmtime mounts the distribution's
 `usr` tree, the installed bundle, scripts and test directory. Ruby runs
@@ -108,12 +120,16 @@ Native extensions built for the host cannot run as Wasm extensions.
 The experiment covers this particular loading method, including its limitations
 for gems that depend on RubyGems activation.
 
-In `chromium-a`, Playwright starts Chromium Headless Shell. The page runs
-the same Ruby binary with `@bjorn3/browser_wasi_shim`. Its in-memory filesystem
-contains the Ruby library tree, resolved gem require paths, Minitest, scripts
-and test directory. Only regular files and directories are copied. Each run
-starts fresh. DOM integration and persistent browser storage are outside the
-scope of these tests.
+In `chromium-b`, the runner verifies the SHA-256 of the npm binary.
+Playwright starts Chromium Headless Shell and loads `ruby+stdlib.wasm`
+through RubyVM from `@ruby/wasm-wasi` with `@bjorn3/browser_wasi_shim`.
+Only the resolved gem require paths, Minitest, scripts and test directory
+are supplied separately. Each run starts with a fresh in-memory filesystem.
+A pass can use a bundled extension and does not establish that the gem
+can be omitted. DOM integration and persistent storage are outside the test.
+
+Custom builds replace the baseline binary. They run as WASI commands in
+the same browser with the same WASI shim and guest test.
 
 To verify a static build in Chromium, first run the gem's `build.sh` and use
 the path printed after `Wasm:` for that gem.

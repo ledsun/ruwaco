@@ -13,8 +13,6 @@ FileUtils.mkdir_p(WORK)
 MINOR = "4.1"
 ENVIRONMENTS = TomlRB.load_file("#{MINOR}/environments.toml")
 
-# Keep historical environments available for interpreting recorded results.
-ACTIVE_ENVIRONMENTS = ENVIRONMENTS.select { |_, config| config.key?("minitest") }
 MINITEST = Gem.loaded_specs.fetch("minitest")
 
 def command(stage, *args, dir: ROOT, env: {}, seconds: 300)
@@ -43,11 +41,25 @@ def check_versions(config)
   end
 end
 
+def npm_binary(config)
+  File.join("node_modules", config.fetch("artifact"), config.fetch("binary"))
+end
+
 def prepare(c, temp)
   check_versions(c)
+  if c.fetch("source") == "npm"
+    [c.fetch("artifact"), "@ruby/wasm-wasi"].each do |package|
+      version = JSON.parse(File.read("node_modules/#{package}/package.json")).fetch("version")
+      abort "Wrong #{package}" unless version == c.fetch("ruby_wasm")
+    end
+    binary = npm_binary(c)
+    abort "Wasm checksum mismatch" unless Digest::SHA256.file(binary).hexdigest == c.fetch("sha256")
+    puts "== #{binary}"
+    return
+  end
   archive = "#{WORK}/#{c.fetch("sha256")}.tar.gz"
   unless File.file?(archive)
-    url = "https://github.com/ruby/ruby.wasm/releases/download/#{c.fetch("ruby_wasm")}/ruby-#{MINOR}-#{c.fetch("target")}-#{c.fetch("profile")}.tar.gz"
+    url = "https://github.com/ruby/ruby.wasm/releases/download/#{c.fetch("ruby_wasm")}/#{c.fetch("artifact")}"
     command("download", "curl", "-fsSL", "--retry", "3", url, "-o", "#{temp}/ruby.tar.gz")
     abort "Download checksum mismatch" unless Digest::SHA256.file("#{temp}/ruby.tar.gz").hexdigest == c.fetch("sha256")
     FileUtils.mv("#{temp}/ruby.tar.gz", archive)
@@ -119,9 +131,11 @@ def run(name, id, config, temp)
   end
   framework = File.join(name == "minitest" ? target : MINITEST.full_gem_path, "lib")
   bundle.call("native", "exec", "ruby", "-I#{framework}", "#{ROOT}/scripts/runner.rb", "./test.rb")
+  # The npm binary embeds /bundle. Keep external gems outside that tree.
+  mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
   includes = paths.map do |path|
     abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
-    "-I#{path.sub(gems, "/bundle")}"
+    "-I#{path.sub(gems, mount)}"
   end
   result = wasm_result(gems) do |bundle_dir|
     command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, includes),
@@ -139,7 +153,7 @@ def wasm_result(gems)
   end
   return "fail" if extensions.empty?
 
-  puts "== retry without **/*.so in /bundle"
+  puts "== retry without **/*.so in the gem bundle"
   Dir.mktmpdir do |temp|
     filtered = File.join(temp, "bundle")
     FileUtils.cp_r(gems, filtered)
@@ -149,27 +163,48 @@ def wasm_result(gems)
 end
 
 def guest_command(config, temp, dir, framework, gems, includes)
-  wasm = "#{temp}/usr/local/bin/ruby"
   args = ["--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby")]
   mounts = [["/test", dir], ["/minitest", framework], ["/scripts", "#{ROOT}/scripts"]]
   if config.fetch("runtime") == "chromium"
-    mounts << ["/usr/local/lib/ruby", "#{temp}/usr/local/lib/ruby"]
+    wasm = npm_binary(config)
     includes.each do |flag|
       path = flag.delete_prefix("-I")
-      host = path.sub("/bundle", gems)
+      host = path.sub("/gems", gems)
       mounts << [path, host] if File.directory?(host)
     end
-    ["node", "scripts/chromium.mjs", config.fetch("version"), wasm, JSON.generate(mounts), *args]
+    ["node", "scripts/chromium.mjs", config.fetch("version"), wasm, JSON.generate(mounts), "--npm", *args]
   else
+    wasm = File.join(temp, config.fetch("binary"))
     mounts += [["/usr", "#{temp}/usr"], ["/bundle", gems]]
     dirs = mounts.flat_map { |guest, host| ["--dir", "#{host}::#{guest}"] }
     [config.fetch("runtime"), *dirs, wasm, *args]
   end
 end
 
+# Compare older revisions using the same distribution fields as the current file.
+def normalize_environment(config)
+  return config if config.key?("source")
+
+  target = config.fetch("target")
+  profile = config.fetch("profile")
+  config.except("target", "profile").merge(
+    "source" => "github-release", "artifact" => "ruby-#{MINOR}-#{target}-#{profile}.tar.gz",
+    "binary" => "usr/local/bin/ruby", "stdlib" => "mounted"
+  )
+end
+
+def compatible_environments?(old, current)
+  # Only the retired WASI-based Chromium environment may disappear during migration.
+  old.all? do |id, config|
+    next true if id == "chromium-a" && config.key?("target") && !current.key?(id)
+
+    normalize_environment(config) == current[id]
+  end
+end
+
 def plan
   names = Dir["#{MINOR}/tests/*/"].map { |dir| File.basename(dir) }
-  return ACTIVE_ENVIRONMENTS.keys.to_h { |id| [id, ARGV.empty? ? names : ARGV] } unless ENV["BASE_SHA"]
+  return ENVIRONMENTS.keys.to_h { |id| [id, ARGV.empty? ? names : ARGV] } unless ENV["BASE_SHA"]
 
   base = ENV.fetch("BASE_SHA")
   abort "Invalid base" unless base.match?(/\A[0-9a-f]{40}\z/)
@@ -182,15 +217,15 @@ def plan
         else
           ENVIRONMENTS
         end
-  abort "Existing environments are immutable" unless old <= ENVIRONMENTS
+  abort "Existing environments are immutable" unless compatible_environments?(old, ENVIRONMENTS)
   all = changed.any? { |p| p.match?(%r{\A(scripts/(?!generate_csv.rb)|package(?:-lock)?\.json|Gemfile|\.github/workflows/)}) }
   affected = names.select { |name| changed.any? { |p| p.start_with?("#{MINOR}/tests/#{name}/") } }
-  ACTIVE_ENVIRONMENTS.keys.to_h { |id| [id, all || !old.key?(id) ? names : affected] }
+  ENVIRONMENTS.keys.to_h { |id| [id, all || !old.key?(id) ? names : affected] }
 end
 
 return unless $PROGRAM_NAME == __FILE__
 
-ACTIVE_ENVIRONMENTS.fetch(ENV["RUWACO_ENV"]) if ENV["RUWACO_ENV"]
+ENVIRONMENTS.fetch(ENV["RUWACO_ENV"]) if ENV["RUWACO_ENV"]
 $stdout.sync = true
 Bundler.with_unbundled_env do
   plan.each do |id, names|

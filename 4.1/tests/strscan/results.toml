@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "strscan"
+result = "pack-exclude"
+test = "test.rb"
+version = "3.2.1"
+[results.sha256]
+Gemfile = "2999f5ed5bc04b7a38b1af283e75adba165d8a1855f1dc79b59c033b4f383947"
+"Gemfile.lock" = "dbdd7d853656bf9978857e25df2967b1edf4548290d326ab2e468c743129504c"
+"test.rb" = "6642889835ac050c1a68019811d06d7096fcb78b2fd50cd3c4d4c95536f40895"
+[[results]]
+environment = "wasmtime-b"
+gem = "strscan"
+result = "pack-exclude"
+test = "test.rb"
+version = "3.2.1"
+[results.sha256]
+Gemfile = "2999f5ed5bc04b7a38b1af283e75adba165d8a1855f1dc79b59c033b4f383947"
+"Gemfile.lock" = "dbdd7d853656bf9978857e25df2967b1edf4548290d326ab2e468c743129504c"
+"test.rb" = "6642889835ac050c1a68019811d06d7096fcb78b2fd50cd3c4d4c95536f40895"
