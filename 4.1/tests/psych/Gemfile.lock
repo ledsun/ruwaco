@@ -1,0 +1,22 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    date (3.7.1)
+    psych (5.5.5)
+      date
+      stringio
+    stringio (3.2.3)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  psych
+
+CHECKSUMS
+  date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  psych (5.5.5) sha256=d5ede8f0b49d8793e0402ddff343dbe891304a98073ddecad03c4117920ae885
+  stringio (3.2.3) sha256=a1efa290dd9230be713d21ea2108c34683e18b9a3e1a35c0dda62d9cda760be3
+
+BUNDLED WITH
+  4.1.4

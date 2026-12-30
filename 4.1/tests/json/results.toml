@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "json"
+result = "builtin"
+test = "test.rb"
+version = "3.3.2"
+[results.sha256]
+Gemfile = "246dea9b02b705fd184e76d64e6b5ceeb768add85a3b04fa2e0a892dbe6a3091"
+"Gemfile.lock" = "2d13cf95894e606b1f79d205e9af0aa4893a23edf2728f48750c34ee05cd1636"
+"test.rb" = "0851451c23ed95ba107143819736a3dc0de158be0ebc0593da765365b9dea6e7"
+[[results]]
+environment = "wasmtime-b"
+gem = "json"
+result = "builtin"
+test = "test.rb"
+version = "3.3.2"
+[results.sha256]
+Gemfile = "246dea9b02b705fd184e76d64e6b5ceeb768add85a3b04fa2e0a892dbe6a3091"
+"Gemfile.lock" = "2d13cf95894e606b1f79d205e9af0aa4893a23edf2728f48750c34ee05cd1636"
+"test.rb" = "0851451c23ed95ba107143819736a3dc0de158be0ebc0593da765365b9dea6e7"

@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    date (3.7.1)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  date
+
+CHECKSUMS
+  date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+
+BUNDLED WITH
+  4.1.4

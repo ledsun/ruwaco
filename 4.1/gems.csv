@@ -1,6 +1,12 @@
 gem,version,environment,result
+base64,0.3.0,chromium-b,pass
+base64,0.3.0,wasmtime-b,pass
 bigdecimal,4.1.4,chromium-b,need-build
 bigdecimal,4.1.4,wasmtime-b,need-build
+date,3.7.1,chromium-b,builtin
+date,3.7.1,wasmtime-b,builtin
+json,3.3.2,chromium-b,builtin
+json,3.3.2,wasmtime-b,builtin
 kramdown,2.6.1,chromium-b,pass
 kramdown,2.6.1,wasmtime-b,pass
 liquid,5.14.1,chromium-b,need-build
@@ -13,6 +19,8 @@ parser,3.3.14.0,chromium-b,pack-exclude
 parser,3.3.14.0,wasmtime-b,pack-exclude
 prism,2.3.0,chromium-b,need-build
 prism,2.3.0,wasmtime-b,need-build
+psych,5.5.5,chromium-b,pack-exclude
+psych,5.5.5,wasmtime-b,pack-exclude
 racc,1.8.1,chromium-b,pack-exclude
 racc,1.8.1,wasmtime-b,pack-exclude
 rack,3.2.9,chromium-b,pass

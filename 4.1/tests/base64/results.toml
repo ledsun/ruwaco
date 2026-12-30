@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "base64"
+result = "pass"
+test = "test.rb"
+version = "0.3.0"
+[results.sha256]
+Gemfile = "83d1570acee0944a94a2b5490ec91d2995be07bb58d2a451a053f040c27cd679"
+"Gemfile.lock" = "a8e669229423b8e600c340a9afa7bdb98b14723df32866444beab0b30524a936"
+"test.rb" = "eae9310f91a936c5aecd3f965a9328f492331af1ed5cb2248116f45719fa24cd"
+[[results]]
+environment = "wasmtime-b"
+gem = "base64"
+result = "pass"
+test = "test.rb"
+version = "0.3.0"
+[results.sha256]
+Gemfile = "83d1570acee0944a94a2b5490ec91d2995be07bb58d2a451a053f040c27cd679"
+"Gemfile.lock" = "a8e669229423b8e600c340a9afa7bdb98b14723df32866444beab0b30524a936"
+"test.rb" = "eae9310f91a936c5aecd3f965a9328f492331af1ed5cb2248116f45719fa24cd"

@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    json (3.3.2)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  json
+
+CHECKSUMS
+  json (3.3.2) sha256=c0bb984ea82012f44b89384d10769b0898030c1068acc5f1cd1b4f2d7ff17759
+
+BUNDLED WITH
+  4.1.4
