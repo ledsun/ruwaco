@@ -1,6 +1,10 @@
 require_relative "../scripts/run_tests"
 
 Dir.mktmpdir do |gems|
+  raise unless wasm_result(gems, builtin: true) { |path| raise if path; true } == "builtin"
+  attempts = []
+  raise unless wasm_result(gems, builtin: true) { |path| attempts << path; path == gems } == "pass"
+  raise unless attempts == [nil, gems]
   attempts = []
   raise unless wasm_result(gems) { |path| attempts << path; nil } == "fail"
   raise unless attempts == [gems]
@@ -22,7 +26,7 @@ Dir.mktmpdir do |gems|
   File.write("#{gems}/Gemfile.lock", "")
   File.write("#{gems}/test.rb", "")
   File.write("#{gems}/build.sh", "")
-  %w[need-build fail pack-exclude].each do |outcome|
+  %w[need-build fail builtin pack-exclude].each do |outcome|
     record(gems, "example", "1", "test", outcome)
     row = TomlRB.load_file("#{gems}/results.toml").fetch("results").fetch(0)
     raise unless row.fetch("result") == (outcome == "fail" ? "need-build" : outcome)
@@ -33,10 +37,17 @@ Bundler.with_unbundled_env do
   ENVIRONMENTS.each_value do |config|
     Dir.mktmpdir do |temp|
       prepare(config, temp)
+      defaults = default_specs(config, temp)
+      raise unless builtin_candidate?(defaults, "strscan", "3.2.1")
+      raise if builtin_candidate?(defaults, "strscan", "3.2")
+      raise if builtin_candidate?(["minitest-6.1.0.gemspec"], "minitest", "6.1.0")
       Dir.mkdir("#{temp}/test")
       Dir.mkdir("#{temp}/lib")
       File.write("#{temp}/lib/fixture.rb", "FIXTURE = 42")
       mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
+      bare = guest_command(config, temp, "#{temp}/test", "#{MINITEST.full_gem_path}/lib",
+                           nil, ["-I#{mount}/lib"])
+      raise if bare.any? { |arg| arg.include?("#{mount}/lib") || arg.end_with?("::/bundle") }
       command = guest_command(config, temp, "#{temp}/test", "#{MINITEST.full_gem_path}/lib",
                               temp, ["-I#{mount}/lib"])
 

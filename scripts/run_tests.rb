@@ -118,7 +118,21 @@ def install_bundle(dir, gems)
   bundle
 end
 
-def run(name, id, config, temp)
+def default_specs(config, temp)
+  args = ["--disable-gems", "/scripts/default_gems.rb", config.fetch("ruby")]
+  cmd = runtime_command(config, temp, [["/scripts", "#{ROOT}/scripts"]], args)
+  output = command("default gems", *cmd, seconds: config.fetch("timeout_seconds"))
+  line = output.lines.find { |s| s.start_with?("RUWACO_DEFAULTS=") }
+  abort "Missing default gem inventory" unless line
+  line.delete_prefix("RUWACO_DEFAULTS=").split
+end
+
+def builtin_candidate?(defaults, name, version)
+  # Minitest is supplied by the harness, so it cannot prove its own availability.
+  name != "minitest" && defaults.include?("#{name}-#{version}.gemspec")
+end
+
+def run(name, id, config, temp, defaults)
   abort "Invalid gem name" unless name.match?(/\A[\w-][\w.-]*\z/)
   dir = "#{ROOT}/#{MINOR}/tests/#{name}"
   gems = "#{WORK}/#{name}"
@@ -137,7 +151,8 @@ def run(name, id, config, temp)
     abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
     "-I#{path.sub(gems, mount)}"
   end
-  result = wasm_result(gems) do |bundle_dir|
+  builtin = builtin_candidate?(defaults, name, version)
+  result = wasm_result(gems, builtin: builtin) do |bundle_dir|
     command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, includes),
             seconds: config.fetch("timeout_seconds"))
   end
@@ -145,7 +160,11 @@ def run(name, id, config, temp)
   record(dir, name, version, id, result)
 end
 
-def wasm_result(gems)
+def wasm_result(gems, builtin: false)
+  if builtin
+    puts "== testing the matching default gem without the experiment bundle"
+    return "builtin" if yield nil
+  end
   return "pass" if yield gems
 
   extensions = Dir.glob("**/*.so", base: gems, flags: File::FNM_DOTMATCH).select do |path|
@@ -163,19 +182,27 @@ def wasm_result(gems)
 end
 
 def guest_command(config, temp, dir, framework, gems, includes)
+  includes = [] unless gems
   args = ["--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby")]
   mounts = [["/test", dir], ["/minitest", framework], ["/scripts", "#{ROOT}/scripts"]]
   if config.fetch("runtime") == "chromium"
-    wasm = npm_binary(config)
     includes.each do |flag|
       path = flag.delete_prefix("-I")
       host = path.sub("/gems", gems)
       mounts << [path, host] if File.directory?(host)
     end
-    ["node", "scripts/chromium.mjs", config.fetch("version"), wasm, JSON.generate(mounts), "--npm", *args]
+  elsif gems
+    mounts << ["/bundle", gems]
+  end
+  runtime_command(config, temp, mounts, args)
+end
+
+def runtime_command(config, temp, mounts, args)
+  if config.fetch("runtime") == "chromium"
+    ["node", "scripts/chromium.mjs", config.fetch("version"), npm_binary(config), JSON.generate(mounts), "--npm", *args]
   else
     wasm = File.join(temp, config.fetch("binary"))
-    mounts += [["/usr", "#{temp}/usr"], ["/bundle", gems]]
+    mounts << ["/usr", "#{temp}/usr"]
     dirs = mounts.flat_map { |guest, host| ["--dir", "#{host}::#{guest}"] }
     [config.fetch("runtime"), *dirs, wasm, *args]
   end
@@ -234,7 +261,8 @@ Bundler.with_unbundled_env do
     config = ENVIRONMENTS.fetch(id)
     Dir.mktmpdir do |temp|
       prepare(config, temp)
-      names.each { |name| run(name, id, config, temp) }
+      defaults = default_specs(config, temp)
+      names.each { |name| run(name, id, config, temp, defaults) }
     end
   end
 end

@@ -39,7 +39,10 @@ end
 
 Open a pull request. No local Wasm setup or hand-edited results are needed.
 If native Ruby fails, check the test and dependencies in the job log.
-A failure specific to Wasm is a useful contribution. If the bundle contains
+For an exact default gem version match, the runner first tries the test without
+the experiment bundle and records `builtin` on success. Otherwise it tests the
+installed bundle. A failure specific to Wasm is a useful contribution.
+If the bundle contains
 `.so` files, the runner retries a guest failure without those files and records
 `pack-exclude` when that retry passes.
 

@@ -21,7 +21,7 @@ rexml,3.5.3,chromium-b,pass
 rexml,3.5.3,wasmtime-b,pass
 sqlite3,2.12.0,chromium-b,need-build
 sqlite3,2.12.0,wasmtime-b,need-build
-strscan,3.2.1,chromium-b,pack-exclude
-strscan,3.2.1,wasmtime-b,pack-exclude
+strscan,3.2.1,chromium-b,builtin
+strscan,3.2.1,wasmtime-b,builtin
 thor,1.5.0,chromium-b,pass
 thor,1.5.0,wasmtime-b,pass

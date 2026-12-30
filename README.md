@@ -38,10 +38,22 @@ Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
 
 | `result` | Meaning |
 |---|---|
-| `pass` | The test passed on native Ruby and in the standard Wasm environment. |
+| `builtin` | The runtime includes the exact default gem version and the test passed without the experiment bundle. |
+| `pass` | The test passed with the experiment bundle in the standard Wasm environment. |
 | `pack-exclude` | The standard Wasm run failed, then passed with the same Ruby binary after excluding `**/*.so` from the gem bundle. |
 | `need-build` | The standard Wasm run failed, but the same test passed with a custom build for that environment. |
 | `fail` | The native test passed, the standard Wasm guest reported failure, and neither a successful exclusion retry nor a matching successful custom build is recorded. |
+
+After native verification, the runner checks the guest's default gem specifications
+for an exact name and version match. If present, it runs the same test without
+mounting the experiment bundle or adding its load paths. Only the test harness,
+including Minitest, is supplied. Minitest itself is therefore ineligible for
+`builtin`. For example, [strscan 3.2.1](4.1/tests/strscan/test.rb) passes this
+check on both runtimes.
+
+If the version is absent or the test reports a guest failure, the runner tries
+the experiment bundle. A different version of the same default gem may give a
+different result.
 
 For example, [sqlite3](4.1/tests/sqlite3/build.sh) and
 [nokogiri](4.1/tests/nokogiri/build.sh) require custom static builds.
@@ -60,7 +72,7 @@ For [Liquid](4.1/tests/liquid/build.sh), run `bash 4.1/tests/liquid/build.sh` to
 link BigDecimal and StrScan and render a template with the upcase filter.
 Ruby warns that `strscan.so` is already registered. The test passes in both environments.
 
-After a guest failure, the runner retries once if the bundle contains
+After a failure with the experiment bundle, the runner retries once if it contains
 `.so` files. It removes them from a temporary copy before mounting the bundle.
 This simulates excluding files during packaging. No `rbwasm pack` flag is
 required. A successful retry takes precedence over a verified custom build.
@@ -70,9 +82,9 @@ use Racc's Ruby implementation when the host's `racc/cparse.so` is absent.
 The CSV copies `result` directly from each gem's `results.toml`.
 Record `need-build` only after verifying the custom build and include the
 SHA-256 of `build.sh` alongside the other input hashes. The runner does
-not execute custom builds. If neither run passes, the runner retains `need-build`
+not execute custom builds. If no standard attempt passes, the runner retains `need-build`
 only for the same gem, version, test and environment with unchanged inputs
-and build script. A successful standard rerun records `pass`.
+and build script. A successful standard attempt replaces `need-build` with its own result.
 
 A missing row means the outcome is unknown. Installation failures, native
 test failures and timeouts stop the runner without recording a new result.
@@ -125,8 +137,7 @@ Playwright starts Chromium Headless Shell and loads `ruby+stdlib.wasm`
 through RubyVM from `@ruby/wasm-wasi` with `@bjorn3/browser_wasi_shim`.
 Only the resolved gem require paths, Minitest, scripts and test directory
 are supplied separately. Each run starts with a fresh in-memory filesystem.
-A pass can use a bundled extension and does not establish that the gem
-can be omitted. DOM integration and persistent storage are outside the test.
+Only `builtin` confirms the tested operation works without the experiment bundle. DOM integration and persistent storage are outside the test.
 
 Custom builds replace the baseline binary. They run as WASI commands in
 the same browser with the same WASI shim and guest test.
