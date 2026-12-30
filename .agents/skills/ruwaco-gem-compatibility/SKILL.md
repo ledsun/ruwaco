@@ -1,57 +1,70 @@
 ---
 name: ruwaco-gem-compatibility
-description: Ruwaco で Ruby gem の Wasm 互換性を新規検証・再検証するときに使う。Wasmtime と Chromium での標準実行、共有ライブラリ除外、カスタムビルドの検証、results.toml と gems.csv の更新を扱う。
+description: Verify or reproduce Ruby gem compatibility in Ruwaco on Wasmtime and Chromium. Check builtin availability, test bundles and custom builds, and record results in results.toml and gems.csv.
 ---
 
-# Ruwaco の gem 互換性検証
+# Verify Ruby gem compatibility in Ruwaco
 
-リポジトリルートで実行する。候補の提案や既存データの照会だけを頼まれた場合は、CSV と該当テストを読み、未検証の範囲を区別して答える。検証を依頼されたら、指定された範囲で以下を進める。
+Work from the repository root. For recommendations or lookups, inspect `4.1/gems.csv` and the relevant tests. Identify the exact versions, environments and operations covered. Run experiments when requested.
 
-## 実験を準備する
+## Prepare the experiment
 
-- `git status --short` で既存の変更を確認する。`README.md`、`CONTRIBUTING.md`、`4.1/environments.toml` で実行条件を確認する。Gemfile やインストール処理もコードを実行するため、認証情報のない使い捨ての Linux x86_64 環境を使う。
-- 以下の `gem_name` は対象の正確な RubyGems 名に置き換える。既存の実験は同じ入力で再現し、意図したバージョン更新以外ではロックファイルを維持する。
+Check `git status --short`, then read `README.md`, `CONTRIBUTING.md` and `4.1/environments.toml`. Use a disposable Linux x86_64 environment without credentials. Gemfiles, installation hooks and native tests execute host code.
+
+Set the exact RubyGems name. The examples use Liquid.
 
 ```bash
 gem_name=liquid
 dir="4.1/tests/$gem_name"
 ```
 
-新規なら `4.1/tests/kramdown/` を参考に `Gemfile` と `test.rb` を作る。初回は対象 gem 1件のバージョンを指定せずに解決する。ネイティブ実行で未宣言の依存が必要と判明したら、Liquid の例に沿って理由をコメントし、`group: :support` で追加する。Gemfile を修正したら対象のロックファイルも明示的に更新する。
+Preserve existing inputs and lockfiles for reruns. For a new experiment, follow `4.1/tests/kramdown/`. Declare one target gem without a version constraint for initial resolution. If native execution reveals an undeclared dependency, explain it in a Gemfile comment and add it with `group: :support` as in Liquid. Update the experiment lockfile explicitly after changing the Gemfile.
 
-`Minitest::Test` で代表的な操作の出力を検証する。外部サービスに依存させず、読み込みだけで済ませない。Minitest と実行処理はランナーが提供する。
+Write a deterministic `Minitest::Test` that checks the output of a representative operation without external services. The runner supplies Minitest and runs the suite. Omit `minitest/autorun`.
 
-## 標準環境で検証する
+## Run the standard checks
 
 ```bash
 bundle exec ruby scripts/run_tests.rb "$gem_name"
 ```
 
-既定で両環境を実行する。片方に絞る場合は `RUWACO_ENV=wasmtime-b` または `RUWACO_ENV=chromium-b` を付ける。終了コードだけで判断せず、各環境のログと `results.toml` を照合する。
+Both environments run by default. Prefix the command with `RUWACO_ENV=wasmtime-b` or `RUWACO_ENV=chromium-b` to select one. Compare each guest log with `results.toml`. The command can succeed even when a guest reports failure.
 
-- 標準実行の成功は `pass`。ゲスト失敗時にランナーが自動で行う `**/*.so` 除外で成功すれば `pack-exclude`。どちらもカスタムビルドより優先する。
-- インストール、ネイティブテスト、タイムアウト、終了判定の異常は検証未完了。原因を直して再実行する。中断前の部分更新や過去の記録を今回の結果として扱わない。
-- ゲストで失敗が確定したら、通常時と再試行時の最初の例外を比較する。ネイティブ拡張が原因なら、依存 gem 単体の実験に移る前に対象 gem のカスタムビルドを試す。
+After native success, apply the following checks in order for each environment. Stop at the first successful result.
 
-## カスタムビルドを検証する
+1. **`builtin`** — The guest's default specifications must contain the exact gem name and resolved version. Check the inventory from `scripts/default_gems.rb` and confirm the same test passed without mounting the experiment bundle or adding its load paths. The harness supplies Minitest, so Minitest itself is ineligible.
+2. **`pass`** — If the default spec is absent, the version differs, or the bundle-free test reports failure, the runner tests the installed bundle. Record `pass` if it succeeds.
+3. **`pack-exclude`** — After a bundled guest failure, the runner retries with a temporary copy excluding `**/*.so` when present. A successful retry establishes `pack-exclude`.
+4. **`need-build`** — Verify the same test with a custom build after standard attempts fail. Record this only in environments where the custom build succeeds.
+5. **`fail`** — Keep this result for a confirmed guest failure with no successful retry or matching verified custom build.
 
-標準ランナーは `build.sh` を実行しない。既存のスクリプトを確認して使う。新規なら単一拡張は Prism、複数拡張は Liquid、外部ライブラリは SQLite3 や Nokogiri の `build.sh` を参考にする。対象と依存のバージョンを標準実験に合わせる。個別のコンパイルフラグはログとヘッダーで必要性を確認する。
+`builtin` means the standard distribution supplies the gem. Wasmtime mounts the official archive's `/usr` tree. Chromium uses the npm package's `dist/ruby+stdlib.wasm`. Both qualify. For example, `strscan` 3.2.1 passes without the experiment bundle on both. A matching gemspec alone is insufficient.
+
+Treat installation failures, native failures, timeouts and ambiguous exits as incomplete runs. Diagnose and rerun them. Exclude partial updates and stale results from the report.
+
+## Verify a custom build
+
+Compare the first exceptions before and after excluding shared objects. If a native extension blocks the test, try a custom build for the target before starting separate dependency experiments.
+
+The standard runner does not execute `build.sh`. Review the existing script or use Prism as a template for one extension, Liquid for multiple extensions, and SQLite3 or Nokogiri for external libraries. Match the resolved versions. Check logs and headers before adding compiler flags.
 
 ```bash
 bash "$dir/build.sh"
 ```
 
-Wasmtime のテスト結果と今回のログの `Wasm:` 行を確認し、そこに出たファイルを Chromium に渡す。古い成果物を拾わない。
+Check the Wasmtime result. Set `wasm` to the absolute path printed on this run's `Wasm:` line and use that exact file in Chromium.
 
 ```bash
 bundle exec ruby scripts/check_static_chromium.rb "$gem_name" "$wasm"
 ```
 
-上の `wasm` には `Wasm:` 行の絶対パスを設定する。各環境で同じテストが実行され、失敗、エラー、スキップがゼロか確認する。標準実行と除外再試行で成功せず、カスタム版で成功した環境だけを `need-build` にする。ゲスト失敗が確定し、有効な成功記録がなければ `fail` を維持する。ビルド自体の失敗とゲストの失敗を区別して報告する。
+Confirm each guest ran the same nonempty test suite with zero failures, errors and skips. Report build failures separately from guest failures.
 
-## 結果を記録する
+## Record and verify results
 
-`build.sh` を追加・修正したら標準ランナーも再実行して入力ハッシュを揃える。カスタム版で成功した環境ごとに、実測したバージョンと環境 ID を使って次を実行する。例の値をそのまま別の実験に使わない。
+The standard runner records `builtin`, `pass`, `pack-exclude` and `fail` automatically. It can retain an earlier `need-build` when all input hashes match. Verify current custom success from the build and guest logs.
+
+After adding or changing `build.sh`, rerun the standard checks to refresh hashes. Use the following command only for verified custom successes, once per environment. Replace the example version and environment ID with the measured values.
 
 ```bash
 version=5.14.1
@@ -68,6 +81,8 @@ bundle exec ruby -e '
 ' "$dir" "$gem_name" "$version" "$env_id"
 ```
 
+Regenerate the CSV and review the affected rows and input hashes. Keep unrelated changes separate.
+
 ```bash
 bundle exec ruby scripts/generate_csv.rb
 bundle exec ruby test/generate_csv_test.rb
@@ -75,6 +90,6 @@ git diff --check
 git status --short
 ```
 
-CSV は生成する。対象の行と入力ハッシュを確認し、他の実験の差分を混ぜない。標準ランナーは入力が一致する既存の `need-build` を維持するため、再実行でその表示が出ても今回のカスタム版の成功証明にはならない。共通ランナーを変更した場合は全 gem と `test/run_tests_test.rb`、`test/runner_test.rb` も実行する。
+If the shared runner changed, run all gems with `bundle exec ruby scripts/run_tests.rb`, plus `bundle exec ruby test/run_tests_test.rb` and `bundle exec ruby test/runner_test.rb`.
 
-報告には gem のバージョン、検証した操作、環境ごとの判定、回避策、警告や未検証の範囲を含める。
+Report the version, operation tested, result per environment, required workarounds, warnings and untested scope.
