@@ -15,12 +15,19 @@ ENVIRONMENTS = TomlRB.load_file("#{MINOR}/environments.toml")
 
 MINITEST = Gem.loaded_specs.fetch("minitest")
 
+class GuestBootError < StandardError; end
+
 def command(stage, *args, dir: ROOT, env: {}, seconds: 300)
   puts "== #{stage}"
   output, status = Open3.capture2e(env, "timeout", "-k", "5", seconds.to_s, *args, chdir: dir)
   puts output
   return output if status.success?
-  return nil if stage == "wasm" && status.exitstatus == 1 && output.lines.last&.strip == "RUWACO_EXIT=1"
+  if stage == "wasm" && status.exitstatus == 1
+    case output.lines.last&.strip
+    when "RUWACO_EXIT=1" then return nil
+    when "RUWACO_BOOT_ERROR=1" then raise GuestBootError, "Wasm test runner failed to start"
+    end
+  end
 
   abort "#{stage} failed (#{status})"
 end
@@ -165,12 +172,20 @@ def wasm_result(gems, builtin: false)
     puts "== testing the matching default gem without the experiment bundle"
     return "builtin" if yield nil
   end
-  return "pass" if yield gems
+  # Only the unfiltered bundle can be retried after a runner startup error.
+  begin
+    return "pass" if yield gems
+  rescue GuestBootError => boot_error
+    # Retry below if the bundle contains native extensions.
+  end
 
   extensions = Dir.glob("**/*.so", base: gems, flags: File::FNM_DOTMATCH).select do |path|
     File.file?(File.join(gems, path))
   end
-  return "fail" if extensions.empty?
+  if extensions.empty?
+    raise boot_error if boot_error
+    return "fail"
+  end
 
   puts "== retry without **/*.so in the gem bundle"
   Dir.mktmpdir do |temp|

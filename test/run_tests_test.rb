@@ -1,5 +1,39 @@
 require_relative "../scripts/run_tests"
 
+def expect_boot_error
+  yield
+  raise "Expected runner startup failure to stop verification"
+rescue GuestBootError
+end
+
+expect_boot_error do
+  command("wasm", RbConfig.ruby, "-e", 'warn "RUWACO_BOOT_ERROR=1"; exit 1')
+end
+begin
+  command("wasm", RbConfig.ruby, "-e", "exit 1")
+  raise "Expected unmarked exit to stop verification"
+rescue SystemExit => error
+  raise unless !error.success? && error.message.start_with?("wasm failed")
+end
+
+Dir.mktmpdir do |gems|
+  expect_boot_error { wasm_result(gems) { raise GuestBootError } }
+  File.write("#{gems}/stringio.so", "host extension")
+  expect_boot_error do
+    wasm_result(gems, builtin: true) { |path| raise GuestBootError if path.nil?; true }
+  end
+  expect_boot_error { wasm_result(gems) { raise GuestBootError } }
+  { true => "pack-exclude", nil => "fail" }.each do |retry_result, expected|
+    attempts = 0
+    result = wasm_result(gems) do |path|
+      attempts += 1
+      raise GuestBootError if File.exist?("#{path}/stringio.so")
+      retry_result
+    end
+    raise unless attempts == 2 && result == expected
+  end
+end
+
 wasmtime = ENVIRONMENTS.fetch("wasmtime-b")
 legacy = wasmtime.except("source", "artifact", "binary", "stdlib").merge(
   "target" => "wasm32-unknown-wasip1", "profile" => "full"

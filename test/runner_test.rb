@@ -69,6 +69,12 @@ Bundler.with_unbundled_env do
         marked = output.lines.last&.strip == "RUWACO_EXIT=1"
         raise output unless marked == (message == "RUWACO_EXIT=1")
       end
+
+      # Minitest requires stringio before the test file is loaded.
+      File.write("#{temp}/lib/stringio.so", "host extension")
+      output, status = Open3.capture2e("timeout", "180", *command)
+      raise output unless status.exitstatus == 1 && output.include?("NotImplementedError") &&
+                          output.lines.last&.strip == "RUWACO_BOOT_ERROR=1"
     end
   end
 end
