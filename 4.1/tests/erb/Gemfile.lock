@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    erb (6.1.0)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  erb
+
+CHECKSUMS
+  erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
+
+BUNDLED WITH
+  4.1.4
