@@ -1,6 +1,6 @@
 gem,version,environment,result
-activesupport,8.1.4.1,chromium-b,pass
-activesupport,8.1.4.1,wasmtime-b,pass
+activesupport,8.1.4.1,chromium-b,pack-exclude
+activesupport,8.1.4.1,wasmtime-b,pack-exclude
 base64,0.3.0,chromium-b,pass
 base64,0.3.0,wasmtime-b,pass
 bigdecimal,4.1.4,chromium-b,need-build
