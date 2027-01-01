@@ -84,8 +84,9 @@ Ruby warns that `strscan.so` is already registered. The test passes in both envi
 
 After a failure with the experiment bundle, the runner first retries if it contains
 `.so` files. It removes them from a temporary copy before mounting the bundle.
-This simulates excluding files during packaging. No `rbwasm pack` flag is
-required. A successful retry takes precedence over a verified custom build.
+To apply the same exclusion when packaging the bundle with `ruby_wasm`
+2.11.3, run `rbwasm pack ruby.wasm --dir ./bundle::/bundle --exclude '**/*.so' -o app.wasm`.
+A successful retry takes precedence over a verified custom build.
 For example, [parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)
 use Racc's Ruby implementation when the host's `racc/cparse.so` is absent.
 
