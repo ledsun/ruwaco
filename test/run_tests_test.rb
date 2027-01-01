@@ -25,9 +25,10 @@ Dir.mktmpdir do |gems|
   expect_boot_error { wasm_result(gems) { raise GuestBootError } }
   { true => "pack-exclude", nil => "fail" }.each do |retry_result, expected|
     attempts = 0
-    result = wasm_result(gems) do |path|
+    result = wasm_result(gems) do |path, exclude|
       attempts += 1
-      raise GuestBootError if File.exist?("#{path}/stringio.so")
+      raise unless path == gems
+      raise GuestBootError unless exclude
       retry_result
     end
     raise unless attempts == 2 && result == expected

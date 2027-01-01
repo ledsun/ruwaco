@@ -55,8 +55,8 @@ If native Ruby fails, check the test and dependencies in the job log.
 For an exact default gem version match, the runner first tries the test without
 the experiment bundle and records `builtin` on success. Otherwise it tests the
 installed bundle. A failure specific to Wasm is a useful contribution.
-If the bundle contains
-`.so` files, the runner retries a guest failure without those files and records
+If the bundle contains `.so` files, the runner retries a guest failure with
+the Wasm produced by `rbwasm pack --exclude '**/*.so'`. It records
 `pack-exclude` when that retry passes.
 
 ## Additional gems for Wasm

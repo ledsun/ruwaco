@@ -49,7 +49,7 @@ There is no aggregate result for a gem.
 |---|---|
 | `builtin` | The runtime includes the exact default gem version and the test passed without the experiment bundle. |
 | `pass` | The test passed with the experiment bundle in the standard Wasm environment. |
-| `pack-exclude` | The standard Wasm run failed, then passed with the same Ruby binary after excluding `**/*.so` from the gem bundle. |
+| `pack-exclude` | The standard Wasm run failed, then passed with the gem bundle packed into Wasm using `--exclude '**/*.so'`. |
 | `pack-include` | The same test passed on the standard Ruby binary after adding gems listed in the result's `include` field. |
 | `need-build` | The standard Wasm run failed, but the same test passed with a custom build for that environment. |
 | `fail` | The native test passed, the standard Wasm guest reported failure, and neither a successful packaging retry nor a matching successful custom build is recorded. |
@@ -83,9 +83,11 @@ link BigDecimal and StrScan and render a template with the upcase filter.
 Ruby warns that `strscan.so` is already registered. The test passes in both environments.
 
 After a failure with the experiment bundle, the runner first retries if it contains
-`.so` files. It removes them from a temporary copy before mounting the bundle.
-To apply the same exclusion when packaging the bundle with `ruby_wasm`
-2.11.3, run `rbwasm pack ruby.wasm --dir ./bundle::/bundle --exclude '**/*.so' -o app.wasm`.
+`.so` files. It runs `rbwasm pack --exclude '**/*.so'` from `ruby_wasm` 2.11.3
+and tests the resulting Wasm without mounting the original gem directory.
+The bundle goes under `/bundle` on Wasmtime and `/gems` on Chromium because
+the npm binary already embeds `/bundle`. Tests for the same gem reuse the
+packed module within each environment.
 A successful retry takes precedence over a verified custom build.
 For example, [parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)
 use Racc's Ruby implementation when the host's `racc/cparse.so` is absent.
@@ -126,7 +128,8 @@ Each result applies only to the listed gem version, test and environment.
 Use a disposable x86_64 Linux environment without credentials. Gemfiles,
 installation hooks and native tests execute arbitrary code on the host.
 On Ubuntu, install build-essential, pkg-config, patch, curl, tar and
-zlib1g-dev, plus Ruby 4.1.0 with development headers. Install the
+zlib1g-dev, plus Ruby 4.1.0 with development headers and a stable Rust
+toolchain with Cargo to build `ruby_wasm`. Install the
 [Wasmtime 30.0.2 CLI](https://github.com/bytecodealliance/wasmtime/releases/tag/v30.0.2)
 on PATH. For Chromium, install Node.js 24. From the repository root run
 

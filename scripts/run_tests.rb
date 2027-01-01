@@ -11,6 +11,7 @@ Dir.chdir(ROOT)
 WORK = "#{ROOT}/.work"
 FileUtils.mkdir_p(WORK)
 MINOR = "4.1"
+SO_PATTERN = "**/*.so"
 ENVIRONMENTS = TomlRB.load_file("#{MINOR}/environments.toml")
 
 MINITEST = Gem.loaded_specs.fetch("minitest")
@@ -108,7 +109,7 @@ def record(dir, name, version, id, result, test = "test.rb", additions: [])
   row = { "gem" => name, "version" => version, "environment" => id,
           "result" => result,
           "sha256" => fingerprint(dir, test) }
-  row["exclude"] = ["**/*.so"] if result == "pack-exclude"
+  row["exclude"] = [SO_PATTERN] if result == "pack-exclude"
   if result == "pack-include"
     abort "Missing included gems" if additions.empty?
     row["include"] = additions
@@ -180,9 +181,13 @@ def builtin_candidate?(defaults, name, version)
   name != "minitest" && defaults.include?("#{name}-#{version}.gemspec")
 end
 
-def load_paths(config, gems, paths)
+def bundle_mount(config)
   # The npm binary embeds /bundle. Keep external gems outside that tree.
-  mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
+  config.fetch("source") == "npm" ? "/gems" : "/bundle"
+end
+
+def load_paths(config, gems, paths)
+  mount = bundle_mount(config)
   paths.map do |path|
     abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
     "-I#{path.sub(gems, mount)}"
@@ -208,15 +213,19 @@ def run(name, id, config, temp, defaults)
   framework = File.join(name == "minitest" ? target : MINITEST.full_gem_path, "lib")
   includes = load_paths(config, gems, paths)
   builtin = builtin_candidate?(defaults, name, version)
+  packed = nil
   test_files(dir).each do |test|
     puts "== #{name}/#{test}"
     inputs = fingerprint(dir, test)
     bundle.call("native", "exec", "ruby", "-I#{framework}", "#{ROOT}/scripts/runner.rb", "./#{test}")
-    guest = lambda do |bundle_dir, flags|
-      command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, flags, test),
+    guest = lambda do |bundle_dir, flags, wasm = nil|
+      command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, flags, test, packed: wasm),
               seconds: config.fetch("timeout_seconds"))
     end
-    result = wasm_result(gems, builtin: builtin) { |path| guest.call(path, includes) }
+    result = wasm_result(gems, builtin: builtin) do |path, exclude|
+      packed ||= pack_bundle(config, temp, gems, name) if exclude
+      guest.call(path, includes, exclude ? packed : nil)
+    end
     additions = []
     extra = test_path(test, "include/Gemfile")
     if result == "fail" && inputs.key?(extra)
@@ -248,27 +257,30 @@ def wasm_result(gems, builtin: false)
     # Retry below if the bundle contains native extensions.
   end
 
-  extensions = Dir.glob("**/*.so", base: gems, flags: File::FNM_DOTMATCH).select do |path|
-    File.file?(File.join(gems, path))
-  end
-  if extensions.empty?
+  unless Dir.glob(SO_PATTERN, base: gems, flags: File::FNM_DOTMATCH).any? { |path| File.file?(File.join(gems, path)) }
     raise boot_error if boot_error
     return "fail"
   end
 
-  puts "== retry without **/*.so in the gem bundle"
-  Dir.mktmpdir do |temp|
-    filtered = File.join(temp, "bundle")
-    FileUtils.cp_r(gems, filtered)
-    extensions.each { |path| File.unlink(File.join(filtered, path)) }
-    yield(filtered) ? "pack-exclude" : "fail"
-  end
+  yield(gems, true) ? "pack-exclude" : "fail"
 end
 
-def guest_command(config, temp, dir, framework, gems, includes, test = "test.rb")
+def runtime_binary(config, temp)
+  config.fetch("source") == "npm" ? npm_binary(config) : File.join(temp, config.fetch("binary"))
+end
+
+def pack_bundle(config, temp, gems, name)
+  output = File.join(temp, "#{name}.wasm")
+  command("pack --exclude #{SO_PATTERN}", "bundle", "exec", "rbwasm", "pack", runtime_binary(config, temp),
+          "--dir", "#{gems}::#{bundle_mount(config)}", "--exclude", SO_PATTERN, "-o", output)
+  output
+end
+
+def guest_command(config, temp, dir, framework, gems, includes, test = "test.rb", packed: nil)
   includes = [] unless gems
   args = ["--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby"), test]
   mounts = [["/test", dir], ["/minitest", framework], ["/scripts", "#{ROOT}/scripts"]]
+  return runtime_command(config, temp, mounts, args, packed) if packed
   if config.fetch("runtime") == "chromium"
     includes.each do |flag|
       path = flag.delete_prefix("-I")
@@ -281,11 +293,10 @@ def guest_command(config, temp, dir, framework, gems, includes, test = "test.rb"
   runtime_command(config, temp, mounts, args)
 end
 
-def runtime_command(config, temp, mounts, args)
+def runtime_command(config, temp, mounts, args, wasm = runtime_binary(config, temp))
   if config.fetch("runtime") == "chromium"
-    ["node", "scripts/chromium.mjs", config.fetch("version"), npm_binary(config), JSON.generate(mounts), "--npm", *args]
+    ["node", "scripts/chromium.mjs", config.fetch("version"), wasm, JSON.generate(mounts), "--npm", *args]
   else
-    wasm = File.join(temp, config.fetch("binary"))
     mounts << ["/usr", "#{temp}/usr"]
     dirs = mounts.flat_map { |guest, host| ["--dir", "#{host}::#{guest}"] }
     [config.fetch("runtime"), *dirs, wasm, *args]
