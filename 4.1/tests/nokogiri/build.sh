@@ -20,7 +20,7 @@ source "https://rubygems.org"
 gem "nokogiri", "= 1.20.0", path: "nokogiri-1.20.0"
 gem "racc", "= 1.8.1", path: "racc-1.8.1"
 gem "mini_portile2", "= 2.8.9"
-gem "ruby_wasm", "= 2.11.1"
+gem "ruby_wasm", "= 2.11.3"
 gem "logger", "= 1.7.0"
 GEMS
 

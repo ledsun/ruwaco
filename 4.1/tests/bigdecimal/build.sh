@@ -18,7 +18,7 @@ cp "$test_dir/Gemfile.lock" .
 cat > Gemfile <<'GEMS'
 source "https://rubygems.org"
 gem "bigdecimal", "= 4.1.4"
-gem "ruby_wasm", "= 2.11.1"
+gem "ruby_wasm", "= 2.11.3"
 gem "logger", "= 1.7.0"
 GEMS
 bundle _4.1.4_ install

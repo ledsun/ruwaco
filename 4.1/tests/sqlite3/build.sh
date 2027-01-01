@@ -19,7 +19,7 @@ cat > Gemfile <<'GEMS'
 source "https://rubygems.org"
 gem "sqlite3", "= 2.12.0"
 gem "mini_portile2", "= 2.8.9"
-gem "ruby_wasm", "= 2.11.1"
+gem "ruby_wasm", "= 2.11.3"
 gem "logger", "= 1.7.0"
 GEMS
 bundle _4.1.4_ install
@@ -28,7 +28,7 @@ echo "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8  $archive
 tar xf "$archive" sqlite-autoconf-3550000/sqlite3.{c,h}
 
 # rbwasm normally runs extconf before libruby-static.a exists. Run the
-# preparation stages of ruby_wasm 2.11.1 first so mkmf can link its probes.
+# preparation stages of ruby_wasm 2.11.3 first so mkmf can link its probes.
 bundle _4.1.4_ exec ruby -rfileutils -rruby_wasm -rruby_wasm/cli <<'RUBY'
 config = RubyWasm::CLI.build_config_aliases(Dir.pwd).fetch("4.1")
 config.update(target: "wasm32-unknown-wasip1", suffix: "-full",
@@ -55,7 +55,7 @@ Bundler.with_unbundled_env do
   FileUtils.cp("sqlite-autoconf-3550000/sqlite3.h", "sqlite/include")
   executor.system build.toolchain.cc, "-c", "sqlite-autoconf-3550000/sqlite3.c", "-o", "sqlite/sqlite3.o"
   executor.system build.toolchain.ar, "rcs", "sqlite/lib/libsqlite3.a", "sqlite/sqlite3.o"
-  # ruby_wasm 2.11.1 only collects archives in the extension build directory,
+  # ruby_wasm 2.11.3 only collects archives in the extension build directory,
   # so list the external libsqlite3.a explicitly.
   File.write("#{ext}/link.filelist", "#{ext}/sqlite3_native.a\n#{Dir.pwd}/sqlite/lib/libsqlite3.a\n")
 end

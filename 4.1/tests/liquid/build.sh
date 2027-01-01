@@ -19,7 +19,7 @@ cat > Gemfile <<'GEMS'
 source "https://rubygems.org"
 gem "liquid", "= 5.14.1"
 gem "base64", "= 0.3.0"
-gem "ruby_wasm", "= 2.11.1"
+gem "ruby_wasm", "= 2.11.3"
 gem "logger", "= 1.7.0"
 GEMS
 bundle _4.1.4_ install

@@ -30,9 +30,7 @@ The CSV uses the directory name as `feature` and leaves it blank for the
 root `test.rb`. Each test directory contains its own generated `results.toml`.
 The runner shares the gem's Gemfile and lockfile across features. A custom
 `build.sh` belongs beside the `test.rb` it verifies.
-For new custom builds, pin `gem "ruby_wasm", "= 2.11.3"` in the build
-Gemfile even when copying an older script. Existing scripts pin the
-version used to verify their recorded results.
+For custom builds, pin `gem "ruby_wasm", "= 2.11.3"` in the build Gemfile.
 
 Exercise a representative operation and check the output.
 Keep the test short, deterministic and independent of external services.
