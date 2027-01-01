@@ -22,7 +22,7 @@ Preserve existing inputs and lockfiles for reruns. For a new experiment, follow 
 
 Write a deterministic `Minitest::Test` that checks the output of a representative operation without external services. The runner supplies Minitest and runs the suite. Omit `minitest/autorun`.
 
-Use a root `test.rb` for a default smoke test (blank CSV feature) or independent feature directories such as `inflector/test.rb` (feature `inflector`). A named suite can omit the root test. Match the exact relative path in the gem's `results.toml` and check each feature independently.
+Use a root `test.rb` for a default smoke test (blank CSV feature) or independent feature directories such as `inflector/test.rb` (feature `inflector`). A named suite can omit the root test. Each test has its own adjacent `results.toml` and optional `build.sh`. Hash keys and the `build` path are relative to the gem directory.
 
 ## Run the standard checks
 
@@ -39,7 +39,7 @@ After native success, apply the following checks in order for each environment. 
 3. **`pack-exclude`** — After a bundled guest failure, the runner retries with a temporary copy excluding `**/*.so` when present. A successful retry establishes `pack-exclude`.
 4. **`pack-include`** — When extra gems are needed only on Wasm, create `include/Gemfile` relative to the directory containing `test.rb`. Use `eval_gemfile "../Gemfile"` for a root test or `eval_gemfile "../../Gemfile"` for a named feature. Declare additions normally. The runner compares direct dependencies, verifies the baseline versions and retries with the original extensions. Check `include` for the added names or `exclude` for the successful exclusion pattern.
 5. **`need-build`** — Verify the same test with a custom build after standard attempts fail. Record this only in environments where the custom build succeeds.
-6. **`fail`** — Keep this result for a confirmed guest failure with no successful retry or matching verified custom build.
+6. **`fail`** — Keep this result for a confirmed guest failure with no successful retry or matching verified custom build. Document a confirmed blocker in the affected row’s `reason` field. Review it again if the inputs change.
 
 `builtin` means the standard distribution supplies the gem. Wasmtime mounts the official archive's `/usr` tree. Chromium uses the npm package's `dist/ruby+stdlib.wasm`. Both qualify. For example, `strscan` 3.2.1 passes without the experiment bundle on both. A matching gemspec alone is insufficient.
 
@@ -52,13 +52,14 @@ Compare the first exceptions before and after excluding shared objects. If a nat
 The standard runner does not execute `build.sh`. Review the existing script or use Prism as a template for one extension, Liquid for multiple extensions, and SQLite3 or Nokogiri for external libraries. Match the resolved versions. Check logs and headers before adding compiler flags.
 
 ```bash
-bash "$dir/build.sh"
+test_file=test.rb # or number_helper/test.rb for a named feature
+bash "$dir/$(dirname "$test_file")/build.sh"
 ```
 
 Check the Wasmtime result. Set `wasm` to the absolute path printed on this run's `Wasm:` line and use that exact file in Chromium.
 
 ```bash
-bundle exec ruby scripts/check_static_chromium.rb "$gem_name" "$wasm"
+bundle exec ruby scripts/check_static_chromium.rb "$gem_name" "$wasm" "$test_file"
 ```
 
 Confirm each guest ran the same nonempty test suite with zero failures, errors and skips. Report build failures separately from guest failures.
@@ -76,11 +77,11 @@ test_file=test.rb
 bundle exec ruby -e '
   require_relative "scripts/run_tests"
   dir, name, version, id, test = ARGV
-  rows = TomlRB.load_file(File.join(dir, "results.toml")).fetch("results")
-  row = rows.find { |r| r.values_at("gem", "version", "environment", "test") == [name, version, id, test] }
+  rows = TomlRB.load_file(File.join(dir, test_path(test, "results.toml"))).fetch("results")
+  row = rows.find { |r| r.values_at("gem", "version", "environment") == [name, version, id] }
   hashes = fingerprint(dir, test)
   abort "Check standard results and inputs" unless row && %w[fail need-build].include?(row["result"]) &&
-    hashes.key?("build.sh") && row["sha256"] == hashes
+    hashes.key?(test_path(test, "build.sh")) && row["sha256"] == hashes
   record(dir, name, version, id, "need-build", test)
 ' "$dir" "$gem_name" "$version" "$env_id" "$test_file"
 ```

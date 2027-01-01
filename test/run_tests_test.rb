@@ -73,7 +73,7 @@ Bundler.with_unbundled_env do
       eval_gemfile "../../Gemfile"
       gem "data", path: "../.."
     GEMFILE
-    expanded = install_bundle(dir, "#{dir}/expanded", include_gemfile("lookup/test.rb"))
+    expanded = install_bundle(dir, "#{dir}/expanded", test_path("lookup/test.rb", "include/Gemfile"))
     _, _, _, versions, expanded_direct = bundle_specs(expanded, "demo", expanded: true)
     additions = expanded_direct - direct
     check_additions(original_specs, versions, additions)
@@ -106,7 +106,7 @@ Dir.mktmpdir do |dir|
   files = %w[Gemfile Gemfile.lock test.rb build.sh]
   files.each { |name| File.write("#{dir}/#{name}", "original") }
   file = "#{dir}/results.toml"
-  verified = { "gem" => "demo", "version" => "1", "test" => "test.rb",
+  verified = { "gem" => "demo", "version" => "1", "build" => "build.sh",
                "environment" => "wasi", "result" => "need-build", "sha256" => fingerprint(dir) }
   check = lambda do |expected, result: "fail", version: "1", environment: "wasi"|
     File.write(file, TomlRB.dump("results" => [verified]))
@@ -132,27 +132,44 @@ Dir.mktmpdir do |dir|
 end
 Dir.mktmpdir do |dir|
   %w[first second].each { |feature| Dir.mkdir("#{dir}/#{feature}") }
-  %w[Gemfile Gemfile.lock first/test.rb second/test.rb build.sh].each { |name| File.write("#{dir}/#{name}", name) }
+  %w[Gemfile Gemfile.lock first/test.rb second/test.rb first/build.sh].each { |name| File.write("#{dir}/#{name}", name) }
   raise unless test_files(dir) == %w[first/test.rb second/test.rb]
   record(dir, "demo", "1", "wasi", "need-build", "first/test.rb")
   File.write("#{dir}/second/test.rb", "changed")
   record(dir, "demo", "1", "wasi", "fail", "second/test.rb")
   record(dir, "demo", "1", "wasi", "fail", "first/test.rb")
-  rows = TomlRB.load_file("#{dir}/results.toml").fetch("results")
-  raise unless rows.map { |r| r.values_at("test", "result") } == [["first/test.rb", "need-build"], ["second/test.rb", "fail"]]
-  raise unless rows.first.fetch("sha256").keys.sort == %w[Gemfile Gemfile.lock build.sh first/test.rb]
+  first = TomlRB.load_file("#{dir}/first/results.toml").fetch("results").fetch(0)
+  raise unless first["result"] == "need-build" && first["build"] == "first/build.sh"
+  raise if first.key?("test") || File.exist?("#{dir}/results.toml")
+  raise unless first.fetch("sha256").keys.sort == %w[Gemfile Gemfile.lock first/build.sh first/test.rb]
+  file = "#{dir}/second/results.toml"
+  second = TomlRB.load_file(file).fetch("results").fetch(0)
+  raise unless second["result"] == "fail" && !second.key?("build")
+  raise unless second["sha256"].keys.sort == %w[Gemfile Gemfile.lock second/test.rb]
+  second["reason"] = "Missing socket"
+  annotated = TomlRB.dump("results" => [second])
+  File.write(file, annotated)
+  record(dir, "demo", "1", "wasi", "fail", "second/test.rb")
+  raise unless File.read(file) == annotated
+  record(dir, "demo", "1", "wasi", "pass", "second/test.rb")
+  raise if TomlRB.load_file(file)["results"].first.key?("reason")
+  File.write(file, annotated)
+  File.write("#{dir}/second/test.rb", "new inputs")
+  record(dir, "demo", "1", "wasi", "fail", "second/test.rb")
+  raise if TomlRB.load_file(file)["results"].first.key?("reason")
 end
 Dir.mktmpdir do |dir|
   FileUtils.mkdir_p("#{dir}/first/include")
   %w[Gemfile Gemfile.lock test.rb first/test.rb first/include/Gemfile first/include/Gemfile.lock].each do |file|
     File.write("#{dir}/#{file}", file)
   end
-  raise unless include_gemfile("test.rb") == "include/Gemfile"
+  raise unless test_path("test.rb", "include/Gemfile") == "include/Gemfile"
   raise unless test_files(dir) == %w[test.rb first/test.rb]
   baseline = fingerprint(dir)
   record(dir, "demo", "1", "wasi", "pack-include", "first/test.rb", additions: ["data"])
   record(dir, "demo", "1", "wasi", "pack-exclude")
-  first, default = TomlRB.load_file("#{dir}/results.toml").fetch("results")
+  first = TomlRB.load_file("#{dir}/first/results.toml").fetch("results").fetch(0)
+  default = TomlRB.load_file("#{dir}/results.toml").fetch("results").fetch(0)
   raise unless first["include"] == ["data"] && !first.key?("exclude")
   raise unless default["exclude"] == ["**/*.so"] && !default.key?("include")
   raise unless first["sha256"].key?("first/include/Gemfile")

@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "i18n"
 result = "pass"
-test = "test.rb"
 version = "1.15.2"
 [results.sha256]
 Gemfile = "f98a1400247266a118d595debe4ca2043ee0353430d3d113124b8e65e2a43648"
@@ -12,7 +11,6 @@ Gemfile = "f98a1400247266a118d595debe4ca2043ee0353430d3d113124b8e65e2a43648"
 environment = "wasmtime-b"
 gem = "i18n"
 result = "pass"
-test = "test.rb"
 version = "1.15.2"
 [results.sha256]
 Gemfile = "f98a1400247266a118d595debe4ca2043ee0353430d3d113124b8e65e2a43648"

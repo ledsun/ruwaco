@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "stringio"
 result = "builtin"
-test = "test.rb"
 version = "3.2.3"
 [results.sha256]
 Gemfile = "76c97df2cf8187cf098455f1deb9a1662c6ca0dac5eb9ed4065318736e7cc1ae"
@@ -12,7 +11,6 @@ Gemfile = "76c97df2cf8187cf098455f1deb9a1662c6ca0dac5eb9ed4065318736e7cc1ae"
 environment = "wasmtime-b"
 gem = "stringio"
 result = "builtin"
-test = "test.rb"
 version = "3.2.3"
 [results.sha256]
 Gemfile = "76c97df2cf8187cf098455f1deb9a1662c6ca0dac5eb9ed4065318736e7cc1ae"

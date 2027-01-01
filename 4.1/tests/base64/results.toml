@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "base64"
 result = "pass"
-test = "test.rb"
 version = "0.3.0"
 [results.sha256]
 Gemfile = "83d1570acee0944a94a2b5490ec91d2995be07bb58d2a451a053f040c27cd679"
@@ -12,7 +11,6 @@ Gemfile = "83d1570acee0944a94a2b5490ec91d2995be07bb58d2a451a053f040c27cd679"
 environment = "wasmtime-b"
 gem = "base64"
 result = "pass"
-test = "test.rb"
 version = "0.3.0"
 [results.sha256]
 Gemfile = "83d1570acee0944a94a2b5490ec91d2995be07bb58d2a451a053f040c27cd679"

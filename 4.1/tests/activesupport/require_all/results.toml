@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "activesupport"
+reason = "active_support/all loads ipaddr through the JSON extensions, which requires the socket library missing from this WASI runtime."
+result = "fail"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"require_all/test.rb" = "fece553812eaabbfd74faa4cdc774964dd481181df39ddfbf262b78c6fe06410"
+[[results]]
+environment = "wasmtime-b"
+gem = "activesupport"
+reason = "active_support/all loads ipaddr through the JSON extensions, which requires the socket library missing from this WASI runtime."
+result = "fail"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"require_all/test.rb" = "fece553812eaabbfd74faa4cdc774964dd481181df39ddfbf262b78c6fe06410"

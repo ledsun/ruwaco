@@ -39,8 +39,8 @@ There is no aggregate result for a gem.
 
 - [4.1/environments.toml](4.1/environments.toml) pins each runtime and its SHA-256 digest.
 - [4.1/tests/](4.1/tests/) contains a directory per gem with its Gemfile,
-  lockfile, one or more smoke tests and results.toml. Each result includes input SHA-256
-  hashes. For older results, find the matching files in version control.
+  lockfile and one or more smoke tests. Each `test.rb` has its own adjacent
+  `results.toml`. Input SHA-256 keys are relative to the gem directory. For older results, find the matching files in version control.
 - [scripts/](scripts/) runs experiments and derives the CSV from TOML.
 
 ### Result values
@@ -102,7 +102,14 @@ for `pack-include`, and `exclude = ["**/*.so"]` records the pattern for
 `pack-exclude`. The additional Gemfile and its lockfile are hashed with that
 test's other inputs.
 
-The CSV copies `result` directly from each gem's `results.toml`.
+The CSV reads `result` from the `results.toml` beside each test. The parent
+directory identifies the feature, so the TOML rows omit the test path.
+For `fail`, a reviewed `reason` can explain the underlying blocker. For
+example, the [Active Support JSON result](4.1/tests/activesupport/json/results.toml)
+explains the dependency on `socket`. The runner keeps a reason only when
+the same version and environment fail again with identical input hashes.
+
+For `need-build`, `build` gives the script path relative to the gem directory.
 Record `need-build` only after verifying the custom build and include the
 SHA-256 of `build.sh` alongside the other input hashes. The runner does
 not execute custom builds. If no standard attempt passes, the runner retains `need-build`
@@ -165,7 +172,7 @@ Only `builtin` confirms the tested operation works without the experiment bundle
 Custom builds replace the baseline binary. They run as WASI commands in
 the same browser with the same WASI shim and guest test.
 
-To verify a static build in Chromium, first run the gem's `build.sh` and use
+To verify a static build in Chromium, first run the test's `build.sh` and use
 the path printed after `Wasm:` for that gem.
 
 ```sh
@@ -176,17 +183,16 @@ bundle exec ruby scripts/check_static_chromium.rb bigdecimal /path/to/bigdecimal
 bundle exec ruby scripts/check_static_chromium.rb liquid /path/to/liquid/ruby.wasm
 ```
 
-The Chromium check runs all test files by default. To check one feature, pass
+The Chromium check defaults to the root `test.rb`. To check one feature, pass
 its relative test path as the third argument, for example
 `bundle exec ruby scripts/check_static_chromium.rb activesupport /path/to/ruby.wasm number_helper/test.rb`.
 Review each file separately before recording a custom result. The additional
 SQLite file persistence checks run only in Wasmtime.
 
-For Active Support, `bash 4.1/tests/activesupport/build.sh` links BigDecimal
-and includes `tzinfo-data`. The `number_helper` test needs BigDecimal. For `time_zone`, adding
-`tzinfo-data` alone suffices on the standard binary. The script runs all features and exits with a failure if any fail.
-The `json` and `require_all` tests still fail when `ipaddr` loads `socket`.
-Ruby warns that the JSON parser and generator are already registered.
+For Active Support, `bash 4.1/tests/activesupport/number_helper/build.sh`
+links BigDecimal and runs only `number_helper/test.rb`. Ruby warns that the
+JSON parser and generator are already registered. For `time_zone`, adding
+`tzinfo-data` alone suffices on the standard binary.
 
 The first install creates a missing experiment Gemfile.lock. Subsequent
 installs and all `bundle exec` steps use frozen mode so Bundler preserves

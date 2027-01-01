@@ -3,7 +3,6 @@ environment = "chromium-b"
 gem = "tzinfo"
 include = ["tzinfo-data"]
 result = "pack-include"
-test = "test.rb"
 version = "2.0.6"
 [results.sha256]
 Gemfile = "e7c17f75da4dba6740b37e909fc9ffdacdf6f9204b12fe3952d8957f542911bf"
@@ -16,7 +15,6 @@ environment = "wasmtime-b"
 gem = "tzinfo"
 include = ["tzinfo-data"]
 result = "pack-include"
-test = "test.rb"
 version = "2.0.6"
 [results.sha256]
 Gemfile = "e7c17f75da4dba6740b37e909fc9ffdacdf6f9204b12fe3952d8957f542911bf"

@@ -84,27 +84,28 @@ def test_files(dir)
   tests
 end
 
-def include_gemfile(test)
-  test.delete_suffix("test.rb") + "include/Gemfile"
+def test_path(test, file)
+  test.delete_suffix("test.rb") + file
 end
 
 def fingerprint(dir, test = "test.rb")
   files = ["Gemfile", "Gemfile.lock", test]
-  extra = include_gemfile(test)
+  extra = test_path(test, "include/Gemfile")
   if File.file?("#{dir}/#{extra}")
     files << extra
     files << "#{extra}.lock" if File.file?("#{dir}/#{extra}.lock")
   end
-  files << "build.sh" if File.file?("#{dir}/build.sh")
+  build = test_path(test, "build.sh")
+  files << build if File.file?("#{dir}/#{build}")
   files.to_h do |file|
     [file, Digest::SHA256.file("#{dir}/#{file}").hexdigest]
   end
 end
 
 def record(dir, name, version, id, result, test = "test.rb", additions: [])
-  file = "#{dir}/results.toml"
+  file = File.join(dir, test_path(test, "results.toml"))
   entries = File.exist?(file) ? TomlRB.load_file(file).fetch("results") : []
-  row = { "gem" => name, "version" => version, "test" => test, "environment" => id,
+  row = { "gem" => name, "version" => version, "environment" => id,
           "result" => result,
           "sha256" => fingerprint(dir, test) }
   row["exclude"] = ["**/*.so"] if result == "pack-exclude"
@@ -112,11 +113,20 @@ def record(dir, name, version, id, result, test = "test.rb", additions: [])
     abort "Missing included gems" if additions.empty?
     row["include"] = additions
   end
-  key = %w[gem version test environment]
+  key = %w[gem version environment]
   previous, entries = entries.partition { |old| old.values_at(*key) == row.values_at(*key) }
-  if result == "fail" && row["sha256"].key?("build.sh") &&
-     previous.any? { |old| old["result"] == "need-build" && old["sha256"] == row["sha256"] }
-    row["result"] = "need-build"
+  build = test_path(test, "build.sh")
+  if result == "fail"
+    prior = previous.find { |old| old["sha256"] == row["sha256"] }
+    if prior && prior["result"] == "need-build" && row["sha256"].key?(build)
+      row["result"] = "need-build"
+    elsif prior && prior["result"] == "fail" && prior["reason"]
+      row["reason"] = prior["reason"]
+    end
+  end
+  if row["result"] == "need-build"
+    abort "Missing #{build}" unless row["sha256"].key?(build)
+    row["build"] = build
   end
   entries << row
   File.write(file, TomlRB.dump("results" => entries.sort_by { |r| r.values_at(*key) }))
@@ -208,7 +218,7 @@ def run(name, id, config, temp, defaults)
     end
     result = wasm_result(gems, builtin: builtin) { |path| guest.call(path, includes) }
     additions = []
-    extra = include_gemfile(test)
+    extra = test_path(test, "include/Gemfile")
     if result == "fail" && inputs.key?(extra)
       puts "== retry with #{extra}"
       expanded = "#{WORK}/include/#{name}/#{extra}"

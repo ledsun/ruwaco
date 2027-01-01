@@ -1,0 +1,24 @@
+[[results]]
+environment = "chromium-b"
+gem = "activesupport"
+include = ["tzinfo-data"]
+result = "pack-include"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"time_zone/include/Gemfile" = "c910bcb73daa4099d3c2594016917dcc10e6d562306ea9d3918e4f834c71947d"
+"time_zone/include/Gemfile.lock" = "becc09788bb118d619a69fcac98f47798195ea7e75b55df7e4dabfefd1eb5929"
+"time_zone/test.rb" = "b62dce5a492803831bf09a80cbe2ba95e0c091d8438c998e4d47b10e2dd0a627"
+[[results]]
+environment = "wasmtime-b"
+gem = "activesupport"
+include = ["tzinfo-data"]
+result = "pack-include"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"time_zone/include/Gemfile" = "c910bcb73daa4099d3c2594016917dcc10e6d562306ea9d3918e4f834c71947d"
+"time_zone/include/Gemfile.lock" = "becc09788bb118d619a69fcac98f47798195ea7e75b55df7e4dabfefd1eb5929"
+"time_zone/test.rb" = "b62dce5a492803831bf09a80cbe2ba95e0c091d8438c998e4d47b10e2dd0a627"

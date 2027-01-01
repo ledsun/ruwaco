@@ -1,8 +1,8 @@
 [[results]]
+build = "build.sh"
 environment = "chromium-b"
 gem = "nokogiri"
 result = "need-build"
-test = "test.rb"
 version = "1.20.0"
 [results.sha256]
 Gemfile = "94a0dd1ad7ebdfc936047f174d36596ea0aa8e021e22383de18104abfaa70ab0"
@@ -10,10 +10,10 @@ Gemfile = "94a0dd1ad7ebdfc936047f174d36596ea0aa8e021e22383de18104abfaa70ab0"
 "build.sh" = "de9c1f73b1c48282157c2e8b5f1a879ebe3b8509a754233e11932d9673c68f79"
 "test.rb" = "28ae83111340c353646c9bbaf997337ed8856a3c6c01125b98a3d36d8841eee8"
 [[results]]
+build = "build.sh"
 environment = "wasmtime-b"
 gem = "nokogiri"
 result = "need-build"
-test = "test.rb"
 version = "1.20.0"
 [results.sha256]
 Gemfile = "94a0dd1ad7ebdfc936047f174d36596ea0aa8e021e22383de18104abfaa70ab0"

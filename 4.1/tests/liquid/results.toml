@@ -1,8 +1,8 @@
 [[results]]
+build = "build.sh"
 environment = "chromium-b"
 gem = "liquid"
 result = "need-build"
-test = "test.rb"
 version = "5.14.1"
 [results.sha256]
 Gemfile = "c7fce7b14d2526a9c3e1bd0c7444e37b42fa125cfab40d085bd6e395047c51a7"
@@ -10,10 +10,10 @@ Gemfile = "c7fce7b14d2526a9c3e1bd0c7444e37b42fa125cfab40d085bd6e395047c51a7"
 "build.sh" = "2d076eca585ad11029ae483ae738aac530a4cbb1fbf6384ccbd9ef3cdf6fad4f"
 "test.rb" = "67c53a256af6daf297b95599ac1f3c07e43331fd5635e186c5fa038eddf1c307"
 [[results]]
+build = "build.sh"
 environment = "wasmtime-b"
 gem = "liquid"
 result = "need-build"
-test = "test.rb"
 version = "5.14.1"
 [results.sha256]
 Gemfile = "c7fce7b14d2526a9c3e1bd0c7444e37b42fa125cfab40d085bd6e395047c51a7"

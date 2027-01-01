@@ -1,8 +1,8 @@
 [[results]]
+build = "build.sh"
 environment = "chromium-b"
 gem = "bigdecimal"
 result = "need-build"
-test = "test.rb"
 version = "4.1.4"
 [results.sha256]
 Gemfile = "375423dfba85820500fb0caef90b8bc4efb15815ae9da8be61474f6b52eddd38"
@@ -10,10 +10,10 @@ Gemfile = "375423dfba85820500fb0caef90b8bc4efb15815ae9da8be61474f6b52eddd38"
 "build.sh" = "2295b38a110284b0252c6ec89c7cd4ec5cb064d02d7924edc0d4489ca7215081"
 "test.rb" = "412e2ba1a3e7745c962f4f4a9a3b5665c8ae5f8d56da9c5d7a83aea04b299592"
 [[results]]
+build = "build.sh"
 environment = "wasmtime-b"
 gem = "bigdecimal"
 result = "need-build"
-test = "test.rb"
 version = "4.1.4"
 [results.sha256]
 Gemfile = "375423dfba85820500fb0caef90b8bc4efb15815ae9da8be61474f6b52eddd38"

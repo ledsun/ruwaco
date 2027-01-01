@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "strscan"
 result = "builtin"
-test = "test.rb"
 version = "3.2.1"
 [results.sha256]
 Gemfile = "2999f5ed5bc04b7a38b1af283e75adba165d8a1855f1dc79b59c033b4f383947"
@@ -12,7 +11,6 @@ Gemfile = "2999f5ed5bc04b7a38b1af283e75adba165d8a1855f1dc79b59c033b4f383947"
 environment = "wasmtime-b"
 gem = "strscan"
 result = "builtin"
-test = "test.rb"
 version = "3.2.1"
 [results.sha256]
 Gemfile = "2999f5ed5bc04b7a38b1af283e75adba165d8a1855f1dc79b59c033b4f383947"

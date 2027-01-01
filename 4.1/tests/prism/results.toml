@@ -1,8 +1,8 @@
 [[results]]
+build = "build.sh"
 environment = "chromium-b"
 gem = "prism"
 result = "need-build"
-test = "test.rb"
 version = "2.3.0"
 [results.sha256]
 Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
@@ -10,10 +10,10 @@ Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
 "build.sh" = "c2952e4262da68f60cf9eb51b05b322172c6c212d6e07723c6fa99e93da71341"
 "test.rb" = "33ee05e348e3c171f238f034e77341710fafd304a783a66e122baa275bc0f2db"
 [[results]]
+build = "build.sh"
 environment = "wasmtime-b"
 gem = "prism"
 result = "need-build"
-test = "test.rb"
 version = "2.3.0"
 [results.sha256]
 Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"

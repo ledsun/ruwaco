@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "thor"
 result = "pass"
-test = "test.rb"
 version = "1.5.0"
 [results.sha256]
 Gemfile = "abf623fc500fee425ca3877659c9710cc9c5d6dbf7364a38828782a5c6059a19"
@@ -12,7 +11,6 @@ Gemfile = "abf623fc500fee425ca3877659c9710cc9c5d6dbf7364a38828782a5c6059a19"
 environment = "wasmtime-b"
 gem = "thor"
 result = "pass"
-test = "test.rb"
 version = "1.5.0"
 [results.sha256]
 Gemfile = "abf623fc500fee425ca3877659c9710cc9c5d6dbf7364a38828782a5c6059a19"

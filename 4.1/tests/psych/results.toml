@@ -3,7 +3,6 @@ environment = "chromium-b"
 exclude = ["**/*.so"]
 gem = "psych"
 result = "pack-exclude"
-test = "test.rb"
 version = "5.5.5"
 [results.sha256]
 Gemfile = "9298cf9ff4fa1c7ebdd9e262796469ccd3fd58df4256d49eba13c9e8d6ea4afa"
@@ -14,7 +13,6 @@ environment = "wasmtime-b"
 exclude = ["**/*.so"]
 gem = "psych"
 result = "pack-exclude"
-test = "test.rb"
 version = "5.5.5"
 [results.sha256]
 Gemfile = "9298cf9ff4fa1c7ebdd9e262796469ccd3fd58df4256d49eba13c9e8d6ea4afa"

@@ -27,9 +27,9 @@ omit the root `test.rb`. Each file runs independently with the gem's
 shared Gemfile and lockfile.
 
 The CSV uses the directory name as `feature` and leaves it blank for the
-root `test.rb`. The `test` field in the gem's `results.toml` stores the
-relative path. When splitting or renaming tests, remove superseded rows
-for the current version from `results.toml` and regenerate the CSV.
+root `test.rb`. Each test directory contains its own generated `results.toml`.
+The runner shares the gem's Gemfile and lockfile across features. A custom
+`build.sh` belongs beside the `test.rb` it verifies.
 
 Exercise a representative operation and check the output.
 Keep the test short, deterministic and independent of external services.
@@ -81,6 +81,13 @@ BUNDLE_GEMFILE=time_zone/include/Gemfile BUNDLE_FORCE_RUBY_PLATFORM=true bundle 
 ```
 
 ## Maintainer review
+
+For a confirmed failure, add a short `reason` to the affected `[[results]]`
+entry after investigating the underlying dependency or unsupported operation.
+Recheck the explanation after input changes. The runner drops it when the
+inputs change or the test passes. For a verified custom success, record
+`need-build` with the script path in `build`. Input hashes and script paths
+are relative to the gem directory.
 
 Pull requests run changed gem directories. New environment IDs run all
 gems in that environment. Shared runner changes rerun the suite.

@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "tzinfo-data"
 result = "pass"
-test = "test.rb"
 version = "1.2026.6"
 [results.sha256]
 Gemfile = "fe4af92abee9fed91112e4caf745f78f51a7f30fb46061ffea982123075bc55e"
@@ -12,7 +11,6 @@ Gemfile = "fe4af92abee9fed91112e4caf745f78f51a7f30fb46061ffea982123075bc55e"
 environment = "wasmtime-b"
 gem = "tzinfo-data"
 result = "pass"
-test = "test.rb"
 version = "1.2026.6"
 [results.sha256]
 Gemfile = "fe4af92abee9fed91112e4caf745f78f51a7f30fb46061ffea982123075bc55e"

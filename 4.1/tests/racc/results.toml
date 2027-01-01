@@ -3,7 +3,6 @@ environment = "chromium-b"
 exclude = ["**/*.so"]
 gem = "racc"
 result = "pack-exclude"
-test = "test.rb"
 version = "1.8.1"
 [results.sha256]
 Gemfile = "5aa22c00abe5f744eadcdcea87d4f725f70834aecbf83d706fae6349c8c632b9"
@@ -14,7 +13,6 @@ environment = "wasmtime-b"
 exclude = ["**/*.so"]
 gem = "racc"
 result = "pack-exclude"
-test = "test.rb"
 version = "1.8.1"
 [results.sha256]
 Gemfile = "5aa22c00abe5f744eadcdcea87d4f725f70834aecbf83d706fae6349c8c632b9"

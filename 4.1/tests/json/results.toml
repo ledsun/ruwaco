@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "json"
 result = "builtin"
-test = "test.rb"
 version = "3.3.2"
 [results.sha256]
 Gemfile = "246dea9b02b705fd184e76d64e6b5ceeb768add85a3b04fa2e0a892dbe6a3091"
@@ -12,7 +11,6 @@ Gemfile = "246dea9b02b705fd184e76d64e6b5ceeb768add85a3b04fa2e0a892dbe6a3091"
 environment = "wasmtime-b"
 gem = "json"
 result = "builtin"
-test = "test.rb"
 version = "3.3.2"
 [results.sha256]
 Gemfile = "246dea9b02b705fd184e76d64e6b5ceeb768add85a3b04fa2e0a892dbe6a3091"

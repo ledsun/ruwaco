@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "kramdown"
 result = "pass"
-test = "test.rb"
 version = "2.6.1"
 [results.sha256]
 Gemfile = "48589d6adcd72574098059226bfa9acb0495c3cf2fd978f2067c46556a57b7bb"
@@ -12,7 +11,6 @@ Gemfile = "48589d6adcd72574098059226bfa9acb0495c3cf2fd978f2067c46556a57b7bb"
 environment = "wasmtime-b"
 gem = "kramdown"
 result = "pass"
-test = "test.rb"
 version = "2.6.1"
 [results.sha256]
 Gemfile = "48589d6adcd72574098059226bfa9acb0495c3cf2fd978f2067c46556a57b7bb"

@@ -2,7 +2,6 @@
 environment = "chromium-b"
 gem = "zlib"
 result = "builtin"
-test = "test.rb"
 version = "3.3.3"
 [results.sha256]
 Gemfile = "e2c0cfed744ded040f4b174a689b0c4841301021772f6d9057a4206afd876ad0"
@@ -12,7 +11,6 @@ Gemfile = "e2c0cfed744ded040f4b174a689b0c4841301021772f6d9057a4206afd876ad0"
 environment = "wasmtime-b"
 gem = "zlib"
 result = "builtin"
-test = "test.rb"
 version = "3.3.3"
 [results.sha256]
 Gemfile = "e2c0cfed744ded040f4b174a689b0c4841301021772f6d9057a4206afd876ad0"

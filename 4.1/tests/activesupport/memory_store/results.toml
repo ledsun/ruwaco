@@ -1,0 +1,18 @@
+[[results]]
+environment = "chromium-b"
+gem = "activesupport"
+result = "pass"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"memory_store/test.rb" = "6c841ca88169b82bbf309ba89ac896ebb40d733fc813cf996f3717739f3c4763"
+[[results]]
+environment = "wasmtime-b"
+gem = "activesupport"
+result = "pass"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"memory_store/test.rb" = "6c841ca88169b82bbf309ba89ac896ebb40d733fc813cf996f3717739f3c4763"

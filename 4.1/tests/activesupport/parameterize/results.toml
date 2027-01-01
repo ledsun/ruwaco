@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+exclude = ["**/*.so"]
+gem = "activesupport"
+result = "pack-exclude"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"parameterize/test.rb" = "58dad987cec75dc19e2e23b7874d14701c02f7316c19a1efc42c3b764f87cdfd"
+[[results]]
+environment = "wasmtime-b"
+exclude = ["**/*.so"]
+gem = "activesupport"
+result = "pack-exclude"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"parameterize/test.rb" = "58dad987cec75dc19e2e23b7874d14701c02f7316c19a1efc42c3b764f87cdfd"
