@@ -1,0 +1,18 @@
+[[results]]
+environment = "chromium-b"
+gem = "concurrent-ruby"
+result = "pass"
+version = "1.3.8"
+[results.sha256]
+Gemfile = "3cf94cc4a69f2c4e92bf2de2e5c64dc3472573a8635771dd10d43c055da7b2da"
+"Gemfile.lock" = "4069db9fd77370ef3b6c29fa176671af2c48bd11e21e2741e4667937deef7e51"
+"thread_local_var/test.rb" = "92c40a3881240fbff91d6c3f279350b85058afc740010ed197ac082fe409a651"
+[[results]]
+environment = "wasmtime-b"
+gem = "concurrent-ruby"
+result = "pass"
+version = "1.3.8"
+[results.sha256]
+Gemfile = "3cf94cc4a69f2c4e92bf2de2e5c64dc3472573a8635771dd10d43c055da7b2da"
+"Gemfile.lock" = "4069db9fd77370ef3b6c29fa176671af2c48bd11e21e2741e4667937deef7e51"
+"thread_local_var/test.rb" = "92c40a3881240fbff91d6c3f279350b85058afc740010ed197ac082fe409a651"

@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "concurrent-ruby"
+reason = "Concurrent::Future.execute uses a thread pool by default. Thread.new raises NotImplementedError when creating a worker on this WASI runtime."
+result = "fail"
+version = "1.3.8"
+[results.sha256]
+Gemfile = "3cf94cc4a69f2c4e92bf2de2e5c64dc3472573a8635771dd10d43c055da7b2da"
+"Gemfile.lock" = "4069db9fd77370ef3b6c29fa176671af2c48bd11e21e2741e4667937deef7e51"
+"future/test.rb" = "496591cee600fcb0138e369cdb22e39d74151540d55324bae1907a5fe8a84d85"
+[[results]]
+environment = "wasmtime-b"
+gem = "concurrent-ruby"
+reason = "Concurrent::Future.execute uses a thread pool by default. Thread.new raises NotImplementedError when creating a worker on this WASI runtime."
+result = "fail"
+version = "1.3.8"
+[results.sha256]
+Gemfile = "3cf94cc4a69f2c4e92bf2de2e5c64dc3472573a8635771dd10d43c055da7b2da"
+"Gemfile.lock" = "4069db9fd77370ef3b6c29fa176671af2c48bd11e21e2741e4667937deef7e51"
+"future/test.rb" = "496591cee600fcb0138e369cdb22e39d74151540d55324bae1907a5fe8a84d85"
