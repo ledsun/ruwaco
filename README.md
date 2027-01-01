@@ -28,10 +28,11 @@ heading to HTML. Its result says nothing about other input formats.
 Each UTF-8 row describes one test file. The columns are `gem`, `version`,
 `environment`, `feature` and [`result`](#result-values).
 
-The feature is the filename without `.rb`. A blank feature identifies `test.rb`
+The feature is the directory name in `<feature>/test.rb`. A blank feature
+identifies the gem’s root `test.rb`
 and covers only the operations in that file. For example, Active Support has
-separate tests for [inflector](4.1/tests/activesupport/inflector.rb) and
-[require_all](4.1/tests/activesupport/require_all.rb). The latter checks
+separate tests for [inflector](4.1/tests/activesupport/inflector/test.rb) and
+[require_all](4.1/tests/activesupport/require_all/test.rb). The latter checks
 `require "active_support/all"` and a string conversion. Each file runs in a
 fresh native process and a fresh Wasm instance, sharing the gem's lockfile.
 There is no aggregate result for a gem.
@@ -88,17 +89,17 @@ required. A successful retry takes precedence over a verified custom build.
 For example, [parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)
 use Racc's Ruby implementation when the host's `racc/cparse.so` is absent.
 
-If the test still fails and has a matching `<basename>.Gemfile`, the runner
+If the test still fails and its directory contains `include/Gemfile`, the runner
 tries a separate bundle with extra gems. This retry includes the original
 native extensions. It checks that every original gem retains its version.
-For example, [time_zone.Gemfile](4.1/tests/activesupport/time_zone.Gemfile)
+For example, [time_zone/include/Gemfile](4.1/tests/activesupport/time_zone/include/Gemfile)
 adds `tzinfo-data` for Active Support's Tokyo time conversion on both runtimes.
 The [tzinfo test](4.1/tests/tzinfo/test.rb) uses the same workaround.
 Both run on the standard binary.
 
 In `results.toml`, `include = ["tzinfo-data"]` names the direct additions
 for `pack-include`, and `exclude = ["**/*.so"]` records the pattern for
-`pack-exclude`. The feature Gemfile and its lockfile are hashed with that
+`pack-exclude`. The additional Gemfile and its lockfile are hashed with that
 test's other inputs.
 
 The CSV copies `result` directly from each gem's `results.toml`.
@@ -176,8 +177,8 @@ bundle exec ruby scripts/check_static_chromium.rb liquid /path/to/liquid/ruby.wa
 ```
 
 The Chromium check runs all test files by default. To check one feature, pass
-its filename as the third argument, for example
-`bundle exec ruby scripts/check_static_chromium.rb activesupport /path/to/ruby.wasm number_helper.rb`.
+its relative test path as the third argument, for example
+`bundle exec ruby scripts/check_static_chromium.rb activesupport /path/to/ruby.wasm number_helper/test.rb`.
 Review each file separately before recording a custom result. The additional
 SQLite file persistence checks run only in Wasmtime.
 

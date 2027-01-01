@@ -17,37 +17,19 @@ gem "kramdown"
 If the target requires an undeclared dependency on native Ruby, add it with
 `group: :support` and explain why in a comment. See the [Liquid Gemfile](4.1/tests/liquid/Gemfile).
 
-## Additional gems for Wasm
-
-When native Ruby passes but Wasm needs extra gems, put them in a file named
-after the affected test. For `time_zone.rb`, use `time_zone.Gemfile`.
-For `test.rb`, use `test.Gemfile`.
-
-```ruby
-eval_gemfile "Gemfile"
-
-gem "tzinfo-data", group: :include
-```
-
-The runner tries this bundle after the standard bundle and any applicable
-`.so` exclusion retry fail. It installs the extra gems separately and records
-`pack-include` on success. Keep every original gem at its resolved version.
-To start from an existing lockfile, copy `Gemfile.lock` to
-`time_zone.Gemfile.lock` and run `BUNDLE_GEMFILE=time_zone.Gemfile BUNDLE_FORCE_RUBY_PLATFORM=true bundle lock`
-in the experiment directory. Review the new lockfile alongside the results.
-
 ## Test files
 
-Use `test.rb` for a single smoke test. To report individual features, use
-names like `inflector.rb` and `require_all.rb`. A named suite can omit
-`test.rb`. Each top-level `.rb` file is an independent test. Use letters
-(A–Z, a–z), digits, underscores and hyphens in the basename. Require
-everything each test needs in its own file.
+Use `test.rb` in the gem directory for a default smoke test. To report
+individual features, create one directory per feature, for example
+`inflector/test.rb` and `require_all/test.rb`. Use letters (A–Z, a–z), digits,
+underscores and hyphens in feature names. A suite of named features can
+omit the root `test.rb`. Each file runs independently with the gem's
+shared Gemfile and lockfile.
 
-The CSV uses the basename as `feature`, leaving it blank for `test.rb`.
-The `test` field in `results.toml` keeps the filename including the extension.
-When splitting or renaming tests, remove superseded rows for the current
-version from `results.toml` and regenerate the CSV.
+The CSV uses the directory name as `feature` and leaves it blank for the
+root `test.rb`. The `test` field in the gem's `results.toml` stores the
+relative path. When splitting or renaming tests, remove superseded rows
+for the current version from `results.toml` and regenerate the CSV.
 
 Exercise a representative operation and check the output.
 Keep the test short, deterministic and independent of external services.
@@ -75,6 +57,28 @@ installed bundle. A failure specific to Wasm is a useful contribution.
 If the bundle contains
 `.so` files, the runner retries a guest failure without those files and records
 `pack-exclude` when that retry passes.
+
+## Additional gems for Wasm
+
+When native Ruby passes but Wasm needs extra gems, put `include/Gemfile`
+next to the affected `test.rb`. Start by loading the gem's shared Gemfile,
+then declare the additions as ordinary dependencies.
+
+| Test | Extra bundle | First line of the extra Gemfile |
+|---|---|---|
+| `tzinfo/test.rb` | `tzinfo/include/Gemfile` | `eval_gemfile "../Gemfile"` |
+| `activesupport/time_zone/test.rb` | `activesupport/time_zone/include/Gemfile` | `eval_gemfile "../../Gemfile"` |
+
+Both examples add `gem "tzinfo-data"`. After the standard and applicable
+exclusion attempts fail, the runner compares direct dependencies, checks
+that the original versions are unchanged and records `pack-include` on
+success. To seed the new lockfile, run the following in the gem directory
+(adjust the path for the test).
+
+```sh
+cp Gemfile.lock time_zone/include/Gemfile.lock
+BUNDLE_GEMFILE=time_zone/include/Gemfile BUNDLE_FORCE_RUBY_PLATFORM=true bundle lock
+```
 
 ## Maintainer review
 

@@ -22,7 +22,7 @@ Preserve existing inputs and lockfiles for reruns. For a new experiment, follow 
 
 Write a deterministic `Minitest::Test` that checks the output of a representative operation without external services. The runner supplies Minitest and runs the suite. Omit `minitest/autorun`.
 
-Use `test.rb` for a default smoke test (blank CSV feature) or independent named files such as `inflector.rb` (feature `inflector`). A named suite can omit `test.rb`. Every top-level Ruby file runs separately. Match the exact filename in `results.toml` and check each feature independently.
+Use a root `test.rb` for a default smoke test (blank CSV feature) or independent feature directories such as `inflector/test.rb` (feature `inflector`). A named suite can omit the root test. Match the exact relative path in the gem's `results.toml` and check each feature independently.
 
 ## Run the standard checks
 
@@ -37,7 +37,7 @@ After native success, apply the following checks in order for each environment. 
 1. **`builtin`** — The guest's default specifications must contain the exact gem name and resolved version. Check the inventory from `scripts/default_gems.rb` and confirm the same test passed without mounting the experiment bundle or adding its load paths. The harness supplies Minitest, so Minitest itself is ineligible.
 2. **`pass`** — If the default spec is absent, the version differs, or the bundle-free test reports failure, the runner tests the installed bundle. Record `pass` if it succeeds.
 3. **`pack-exclude`** — After a bundled guest failure, the runner retries with a temporary copy excluding `**/*.so` when present. A successful retry establishes `pack-exclude`.
-4. **`pack-include`** — When extra gems are needed only on Wasm, create a matching feature Gemfile (e.g. `time_zone.Gemfile` for `time_zone.rb` or `test.Gemfile` for `test.rb`). Use `eval_gemfile "Gemfile"` and declare additions with `group: :include`. Keep the baseline versions in the feature lockfile. The runner retries with the extra gems and the original extensions. Check `include` for the added names or `exclude` for the successful exclusion pattern.
+4. **`pack-include`** — When extra gems are needed only on Wasm, create `include/Gemfile` relative to the directory containing `test.rb`. Use `eval_gemfile "../Gemfile"` for a root test or `eval_gemfile "../../Gemfile"` for a named feature. Declare additions normally. The runner compares direct dependencies, verifies the baseline versions and retries with the original extensions. Check `include` for the added names or `exclude` for the successful exclusion pattern.
 5. **`need-build`** — Verify the same test with a custom build after standard attempts fail. Record this only in environments where the custom build succeeds.
 6. **`fail`** — Keep this result for a confirmed guest failure with no successful retry or matching verified custom build.
 

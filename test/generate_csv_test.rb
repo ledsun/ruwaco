@@ -12,7 +12,7 @@ Dir.mktmpdir do |root|
     { "gem" => "demo", "version" => "1", "test" => "test.rb",
       "environment" => %(例, "#{id}"), "result" => "fail" }
   end
-  rows << rows.last.merge("test" => "require_all.rb", "result" => "pass")
+  rows << rows.last.merge("test" => "require_all/test.rb", "result" => "pass")
   File.write("#{dir}/results.toml", TomlRB.dump("results" => rows))
   expected = header + <<~CSV
     demo,1,"例, ""a""",,fail

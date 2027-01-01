@@ -31,10 +31,11 @@ bundle _4.1.4_ exec rbwasm build --ruby-version 4.1 --target wasm32-unknown-wasi
   --build-profile full -o ruby.wasm
 echo "Wasm: $work/ruby.wasm"
 status=0
-for test in "$test_dir"/*.rb; do
-  echo "== static wasmtime ${test##*/}"
+for test in "$test_dir"/*/test.rb; do
+  relative=${test#"$test_dir"/}
+  echo "== static wasmtime $relative"
   timeout -k 5 180 wasmtime --dir "$test_dir::/test" --dir "$root/scripts::/scripts" \
     --dir "$minitest/lib::/minitest" ruby.wasm --disable-gems -I/minitest \
-    -r/bundle/setup.rb /scripts/guest.rb 4.1.0 "${test##*/}" || status=1
+    -r/bundle/setup.rb /scripts/guest.rb 4.1.0 "$relative" || status=1
 done
 exit "$status"

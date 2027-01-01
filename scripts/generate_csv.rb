@@ -8,7 +8,7 @@ module Results
     rows = Dir["#{root}/tests/*/results.toml"].flat_map do |file|
       TomlRB.load_file(file).fetch("results").map do |entry|
         test = entry.fetch("test")
-        feature = test == "test.rb" ? "" : test.delete_suffix(".rb")
+        feature = test == "test.rb" ? "" : File.dirname(test)
         HEADER.map { |key| key == "feature" ? feature : entry.fetch(key) }
       end
     end

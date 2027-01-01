@@ -41,7 +41,7 @@ Bundler.with_unbundled_env do
       raise unless builtin_candidate?(defaults, "strscan", "3.2.1")
       raise if builtin_candidate?(defaults, "strscan", "3.2")
       raise if builtin_candidate?(["minitest-6.1.0.gemspec"], "minitest", "6.1.0")
-      Dir.mkdir("#{temp}/test")
+      FileUtils.mkdir_p("#{temp}/test/named")
       Dir.mkdir("#{temp}/lib")
       File.write("#{temp}/lib/fixture.rb", "FIXTURE = 42")
       mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
@@ -49,7 +49,7 @@ Bundler.with_unbundled_env do
                            nil, ["-I#{mount}/lib"])
       raise if bare.any? { |arg| arg.include?("#{mount}/lib") || arg.end_with?("::/bundle") }
       command = guest_command(config, temp, "#{temp}/test", "#{MINITEST.full_gem_path}/lib",
-                              temp, ["-I#{mount}/lib"], "named.rb")
+                              temp, ["-I#{mount}/lib"], "named/test.rb")
 
       {
         "assert_equal 42, FIXTURE" => [0, "1 runs, 1 assertions"],
@@ -58,7 +58,7 @@ Bundler.with_unbundled_env do
         "skip" => [1, "Skipped tests"],
         nil => [1, "No tests ran"]
       }.each do |body, (code, message)|
-        File.write("#{temp}/test/named.rb", <<~TEST)
+        File.write("#{temp}/test/named/test.rb", <<~TEST)
           require "fixture"
           class ExampleTest < Minitest::Test
             #{ "def test_example = (#{body})" if body }

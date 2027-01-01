@@ -1,7 +1,7 @@
 require_relative "run_tests"
 
 name, wasm, test = ARGV
-abort "Usage: #{$PROGRAM_NAME} GEM path/to/ruby.wasm [feature.rb]" unless
+abort "Usage: #{$PROGRAM_NAME} GEM path/to/ruby.wasm [feature/test.rb]" unless
   (2..3).cover?(ARGV.size) && name.match?(/\A[\w-][\w.-]*\z/)
 
 dir = "#{ROOT}/#{MINOR}/tests/#{name}"

@@ -76,14 +76,16 @@ def prepare(c, temp)
 end
 
 def test_files(dir)
-  tests = Dir.children(dir).select { |file| file.end_with?(".rb") && File.file?(File.join(dir, file)) }.sort
+  tests = Dir.glob(["test.rb", "*/test.rb"], base: dir).select { |path| File.file?(File.join(dir, path)) }
   abort "No tests in #{dir}" if tests.empty?
-  tests.each { |file| abort "Invalid test name: #{file}" unless file.match?(/\A[\w-]+\.rb\z/) }
+  tests.each do |path|
+    abort "Invalid feature: #{path}" unless path.match?(%r{\A(?:[\w-]+/)?test\.rb\z})
+  end
   tests
 end
 
 def include_gemfile(test)
-  test.delete_suffix(".rb") + ".Gemfile"
+  test.delete_suffix("test.rb") + "include/Gemfile"
 end
 
 def fingerprint(dir, test = "test.rb")
@@ -124,13 +126,13 @@ end
 SPECS = <<~'RUBY'
   require "json"
   specs = Bundler.load.specs.reject { |s| s.name == "bundler" }
-  extras, base = Bundler.load.dependencies.partition { |dep| dep.groups == [:include] }
-  targets = base.reject { |dep| dep.groups == [:support] }
-  abort "Expected one matching gem" unless targets.map(&:name) == ARGV
+  dependencies = Bundler.load.dependencies
+  targets = dependencies.reject { |dep| dep.groups == [:support] }.map(&:name)
+  abort "Expected one matching gem" unless ARGV[1] == "include" || targets == ARGV
   target = Gem.loaded_specs.fetch(ARGV.first)
   puts JSON.generate([target.version.to_s, target.full_gem_path,
                       specs.flat_map { |s| s.raw_require_paths.map { |p| File.join(s.full_gem_path, p) } },
-                      specs.to_h { |s| [s.name, s.version.to_s] }, extras.map(&:name).sort])
+                      specs.to_h { |s| [s.name, s.version.to_s] }, dependencies.map(&:name).sort])
 RUBY
 
 def install_bundle(dir, gems, gemfile = "Gemfile")
@@ -148,8 +150,10 @@ def install_bundle(dir, gems, gemfile = "Gemfile")
   bundle
 end
 
-def bundle_specs(bundle, name)
-  JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
+def bundle_specs(bundle, name, expanded: false)
+  args = [name]
+  args << "include" if expanded
+  JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, *args))
 end
 
 def default_specs(config, temp)
@@ -178,7 +182,7 @@ end
 def check_additions(original, expanded, additions)
   abort "Include bundle changed existing gems" unless expanded.slice(*original.keys) == original
   added = expanded.keys - original.keys
-  abort "Expected new gems in group :include" if additions.empty? || !(additions - added).empty?
+  abort "Expected new gems in include/Gemfile" if additions.empty? || !(additions - added).empty?
 end
 
 def run(name, id, config, temp, defaults)
@@ -186,8 +190,7 @@ def run(name, id, config, temp, defaults)
   dir = "#{ROOT}/#{MINOR}/tests/#{name}"
   gems = "#{WORK}/#{name}"
   bundle = install_bundle(dir, gems)
-  version, target, paths, original, extras = bundle_specs(bundle, name)
-  abort "Declare :include gems in a feature Gemfile" unless extras.empty?
+  version, target, paths, original, direct = bundle_specs(bundle, name)
   # Exercise the target installation itself for the minitest experiment.
   if name == "minitest" && version != config.fetch("minitest")
     abort "Minitest experiment must match the environment version"
@@ -210,7 +213,8 @@ def run(name, id, config, temp, defaults)
       puts "== retry with #{extra}"
       expanded = "#{WORK}/include/#{name}/#{extra}"
       retry_bundle = install_bundle(dir, expanded, extra)
-      _, _, extra_paths, versions, additions = bundle_specs(retry_bundle, name)
+      _, _, extra_paths, versions, expanded_direct = bundle_specs(retry_bundle, name, expanded: true)
+      additions = expanded_direct - direct
       check_additions(original, versions, additions)
       inputs["#{extra}.lock"] ||= Digest::SHA256.file("#{dir}/#{extra}.lock").hexdigest
       if guest.call(expanded, load_paths(config, expanded, extra_paths))

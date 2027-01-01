@@ -64,16 +64,18 @@ Bundler.with_unbundled_env do
       gem "helper", path: ".", group: :support
     GEMFILE
     bundle = install_bundle(dir, gems)
-    version, _, paths, original_specs, additions = bundle_specs(bundle, "demo")
-    raise unless additions.empty?
+    version, _, paths, original_specs, direct = bundle_specs(bundle, "demo")
+    raise unless direct == %w[demo helper]
     raise "Expected target and support gem" unless version == "1.0" && paths.size == 2
     File.write("#{dir}/data.gemspec", File.read("#{dir}/demo.gemspec").sub("demo", "data"))
-    File.write("#{dir}/lookup.Gemfile", <<~GEMFILE)
-      eval_gemfile "Gemfile"
-      gem "data", path: ".", group: :include
+    FileUtils.mkdir_p("#{dir}/lookup/include")
+    File.write("#{dir}/lookup/include/Gemfile", <<~GEMFILE)
+      eval_gemfile "../../Gemfile"
+      gem "data", path: "../.."
     GEMFILE
-    expanded = install_bundle(dir, "#{dir}/expanded", "lookup.Gemfile")
-    _, _, _, versions, additions = bundle_specs(expanded, "demo")
+    expanded = install_bundle(dir, "#{dir}/expanded", include_gemfile("lookup/test.rb"))
+    _, _, _, versions, expanded_direct = bundle_specs(expanded, "demo", expanded: true)
+    additions = expanded_direct - direct
     check_additions(original_specs, versions, additions)
     raise unless additions == ["data"]
     [versions.merge("helper" => "2"), versions.except("demo"), original_specs].each do |invalid|
@@ -129,29 +131,33 @@ Dir.mktmpdir do |dir|
   check.call("fail")
 end
 Dir.mktmpdir do |dir|
-  %w[Gemfile Gemfile.lock first.rb second.rb build.sh].each { |name| File.write("#{dir}/#{name}", name) }
-  raise unless test_files(dir) == %w[first.rb second.rb]
-  record(dir, "demo", "1", "wasi", "need-build", "first.rb")
-  File.write("#{dir}/second.rb", "changed")
-  record(dir, "demo", "1", "wasi", "fail", "second.rb")
-  record(dir, "demo", "1", "wasi", "fail", "first.rb")
+  %w[first second].each { |feature| Dir.mkdir("#{dir}/#{feature}") }
+  %w[Gemfile Gemfile.lock first/test.rb second/test.rb build.sh].each { |name| File.write("#{dir}/#{name}", name) }
+  raise unless test_files(dir) == %w[first/test.rb second/test.rb]
+  record(dir, "demo", "1", "wasi", "need-build", "first/test.rb")
+  File.write("#{dir}/second/test.rb", "changed")
+  record(dir, "demo", "1", "wasi", "fail", "second/test.rb")
+  record(dir, "demo", "1", "wasi", "fail", "first/test.rb")
   rows = TomlRB.load_file("#{dir}/results.toml").fetch("results")
-  raise unless rows.map { |r| r.values_at("test", "result") } == [["first.rb", "need-build"], ["second.rb", "fail"]]
-  raise unless rows.first.fetch("sha256").keys.sort == %w[Gemfile Gemfile.lock build.sh first.rb]
+  raise unless rows.map { |r| r.values_at("test", "result") } == [["first/test.rb", "need-build"], ["second/test.rb", "fail"]]
+  raise unless rows.first.fetch("sha256").keys.sort == %w[Gemfile Gemfile.lock build.sh first/test.rb]
 end
 Dir.mktmpdir do |dir|
-  %w[Gemfile Gemfile.lock test.rb first.rb first.Gemfile first.Gemfile.lock].each do |file|
+  FileUtils.mkdir_p("#{dir}/first/include")
+  %w[Gemfile Gemfile.lock test.rb first/test.rb first/include/Gemfile first/include/Gemfile.lock].each do |file|
     File.write("#{dir}/#{file}", file)
   end
+  raise unless include_gemfile("test.rb") == "include/Gemfile"
+  raise unless test_files(dir) == %w[test.rb first/test.rb]
   baseline = fingerprint(dir)
-  record(dir, "demo", "1", "wasi", "pack-include", "first.rb", additions: ["data"])
+  record(dir, "demo", "1", "wasi", "pack-include", "first/test.rb", additions: ["data"])
   record(dir, "demo", "1", "wasi", "pack-exclude")
   first, default = TomlRB.load_file("#{dir}/results.toml").fetch("results")
   raise unless first["include"] == ["data"] && !first.key?("exclude")
   raise unless default["exclude"] == ["**/*.so"] && !default.key?("include")
-  raise unless first["sha256"].key?("first.Gemfile")
-  File.write("#{dir}/first.Gemfile.lock", "changed")
-  raise if first["sha256"] == fingerprint(dir, "first.rb")
+  raise unless first["sha256"].key?("first/include/Gemfile")
+  File.write("#{dir}/first/include/Gemfile.lock", "changed")
+  raise if first["sha256"] == fingerprint(dir, "first/test.rb")
   raise unless baseline == fingerprint(dir)
 end
 puts "Runner tests passed"
