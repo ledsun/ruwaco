@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    securerandom (0.4.1)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  securerandom
+
+CHECKSUMS
+  securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
+
+BUNDLED WITH
+  4.1.4
