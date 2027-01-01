@@ -49,8 +49,9 @@ There is no aggregate result for a gem.
 | `builtin` | The runtime includes the exact default gem version and the test passed without the experiment bundle. |
 | `pass` | The test passed with the experiment bundle in the standard Wasm environment. |
 | `pack-exclude` | The standard Wasm run failed, then passed with the same Ruby binary after excluding `**/*.so` from the gem bundle. |
+| `pack-include` | The same test passed on the standard Ruby binary after adding gems listed in the result's `include` field. |
 | `need-build` | The standard Wasm run failed, but the same test passed with a custom build for that environment. |
-| `fail` | The native test passed, the standard Wasm guest reported failure, and neither a successful exclusion retry nor a matching successful custom build is recorded. |
+| `fail` | The native test passed, the standard Wasm guest reported failure, and neither a successful packaging retry nor a matching successful custom build is recorded. |
 
 After native verification, the runner checks the guest's default gem specifications
 for an exact name and version match. If present, it runs the same test without
@@ -80,12 +81,25 @@ For [Liquid](4.1/tests/liquid/build.sh), run `bash 4.1/tests/liquid/build.sh` to
 link BigDecimal and StrScan and render a template with the upcase filter.
 Ruby warns that `strscan.so` is already registered. The test passes in both environments.
 
-After a failure with the experiment bundle, the runner retries once if it contains
+After a failure with the experiment bundle, the runner first retries if it contains
 `.so` files. It removes them from a temporary copy before mounting the bundle.
 This simulates excluding files during packaging. No `rbwasm pack` flag is
 required. A successful retry takes precedence over a verified custom build.
 For example, [parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)
 use Racc's Ruby implementation when the host's `racc/cparse.so` is absent.
+
+If the test still fails and has a matching `<basename>.Gemfile`, the runner
+tries a separate bundle with extra gems. This retry includes the original
+native extensions. It checks that every original gem retains its version.
+For example, [time_zone.Gemfile](4.1/tests/activesupport/time_zone.Gemfile)
+adds `tzinfo-data` for Active Support's Tokyo time conversion on both runtimes.
+The [tzinfo test](4.1/tests/tzinfo/test.rb) uses the same workaround.
+Both run on the standard binary.
+
+In `results.toml`, `include = ["tzinfo-data"]` names the direct additions
+for `pack-include`, and `exclude = ["**/*.so"]` records the pattern for
+`pack-exclude`. The feature Gemfile and its lockfile are hashed with that
+test's other inputs.
 
 The CSV copies `result` directly from each gem's `results.toml`.
 Record `need-build` only after verifying the custom build and include the
@@ -168,8 +182,8 @@ Review each file separately before recording a custom result. The additional
 SQLite file persistence checks run only in Wasmtime.
 
 For Active Support, `bash 4.1/tests/activesupport/build.sh` links BigDecimal
-and includes `tzinfo-data`. The latter supplies the time zone database for
-`time_zone`. The script runs all features and exits with a failure if any fail.
+and includes `tzinfo-data`. The `number_helper` test needs BigDecimal. For `time_zone`, adding
+`tzinfo-data` alone suffices on the standard binary. The script runs all features and exits with a failure if any fail.
 The `json` and `require_all` tests still fail when `ipaddr` loads `socket`.
 Ruby warns that the JSON parser and generator are already registered.
 

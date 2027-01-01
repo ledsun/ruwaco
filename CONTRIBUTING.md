@@ -17,6 +17,25 @@ gem "kramdown"
 If the target requires an undeclared dependency on native Ruby, add it with
 `group: :support` and explain why in a comment. See the [Liquid Gemfile](4.1/tests/liquid/Gemfile).
 
+## Additional gems for Wasm
+
+When native Ruby passes but Wasm needs extra gems, put them in a file named
+after the affected test. For `time_zone.rb`, use `time_zone.Gemfile`.
+For `test.rb`, use `test.Gemfile`.
+
+```ruby
+eval_gemfile "Gemfile"
+
+gem "tzinfo-data", group: :include
+```
+
+The runner tries this bundle after the standard bundle and any applicable
+`.so` exclusion retry fail. It installs the extra gems separately and records
+`pack-include` on success. Keep every original gem at its resolved version.
+To start from an existing lockfile, copy `Gemfile.lock` to
+`time_zone.Gemfile.lock` and run `BUNDLE_GEMFILE=time_zone.Gemfile BUNDLE_FORCE_RUBY_PLATFORM=true bundle lock`
+in the experiment directory. Review the new lockfile alongside the results.
+
 ## Test files
 
 Use `test.rb` for a single smoke test. To report individual features, use

@@ -1,5 +1,6 @@
 [[results]]
 environment = "chromium-b"
+exclude = ["**/*.so"]
 gem = "racc"
 result = "pack-exclude"
 test = "test.rb"
@@ -10,6 +11,7 @@ Gemfile = "5aa22c00abe5f744eadcdcea87d4f725f70834aecbf83d706fae6349c8c632b9"
 "test.rb" = "8d31f4e9a7676590deb8884bbcc6784c388846af38b364ba3f90ad02dc92fc23"
 [[results]]
 environment = "wasmtime-b"
+exclude = ["**/*.so"]
 gem = "racc"
 result = "pack-exclude"
 test = "test.rb"

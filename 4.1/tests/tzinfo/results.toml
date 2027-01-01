@@ -1,20 +1,26 @@
 [[results]]
 environment = "chromium-b"
 gem = "tzinfo"
-result = "fail"
+include = ["tzinfo-data"]
+result = "pack-include"
 test = "test.rb"
 version = "2.0.6"
 [results.sha256]
 Gemfile = "e7c17f75da4dba6740b37e909fc9ffdacdf6f9204b12fe3952d8957f542911bf"
 "Gemfile.lock" = "3ae9969e36c3440dbc17356a2e4434c85234b560a93893f3d5504b8996331d6f"
+"test.Gemfile" = "2dbf9218e9915b14fa8e6299d610dce8a5420f76f692734b02a5c9501526091c"
+"test.Gemfile.lock" = "abd27ee6f31944bf93a83d40da6345b37ac0c506af8cda5278ac0d04ab7fff13"
 "test.rb" = "a66a22868168c59f55fae0f4d08e23ce2ad82537a1f239d052874130dbf91030"
 [[results]]
 environment = "wasmtime-b"
 gem = "tzinfo"
-result = "fail"
+include = ["tzinfo-data"]
+result = "pack-include"
 test = "test.rb"
 version = "2.0.6"
 [results.sha256]
 Gemfile = "e7c17f75da4dba6740b37e909fc9ffdacdf6f9204b12fe3952d8957f542911bf"
 "Gemfile.lock" = "3ae9969e36c3440dbc17356a2e4434c85234b560a93893f3d5504b8996331d6f"
+"test.Gemfile" = "2dbf9218e9915b14fa8e6299d610dce8a5420f76f692734b02a5c9501526091c"
+"test.Gemfile.lock" = "abd27ee6f31944bf93a83d40da6345b37ac0c506af8cda5278ac0d04ab7fff13"
 "test.rb" = "a66a22868168c59f55fae0f4d08e23ce2ad82537a1f239d052874130dbf91030"

@@ -12,7 +12,7 @@ activesupport,8.1.4.1,chromium-b,parameterize,pack-exclude
 activesupport,8.1.4.1,chromium-b,presence,pass
 activesupport,8.1.4.1,chromium-b,require,pass
 activesupport,8.1.4.1,chromium-b,require_all,fail
-activesupport,8.1.4.1,chromium-b,time_zone,need-build
+activesupport,8.1.4.1,chromium-b,time_zone,pack-include
 activesupport,8.1.4.1,wasmtime-b,callbacks,pass
 activesupport,8.1.4.1,wasmtime-b,duration,pass
 activesupport,8.1.4.1,wasmtime-b,index_by,pass
@@ -26,7 +26,7 @@ activesupport,8.1.4.1,wasmtime-b,parameterize,pack-exclude
 activesupport,8.1.4.1,wasmtime-b,presence,pass
 activesupport,8.1.4.1,wasmtime-b,require,pass
 activesupport,8.1.4.1,wasmtime-b,require_all,fail
-activesupport,8.1.4.1,wasmtime-b,time_zone,need-build
+activesupport,8.1.4.1,wasmtime-b,time_zone,pack-include
 base64,0.3.0,chromium-b,,pass
 base64,0.3.0,wasmtime-b,,pass
 bigdecimal,4.1.4,chromium-b,,need-build
@@ -75,8 +75,8 @@ strscan,3.2.1,chromium-b,,builtin
 strscan,3.2.1,wasmtime-b,,builtin
 thor,1.5.0,chromium-b,,pass
 thor,1.5.0,wasmtime-b,,pass
-tzinfo,2.0.6,chromium-b,,fail
-tzinfo,2.0.6,wasmtime-b,,fail
+tzinfo,2.0.6,chromium-b,,pack-include
+tzinfo,2.0.6,wasmtime-b,,pack-include
 tzinfo-data,1.2026.6,chromium-b,,pass
 tzinfo-data,1.2026.6,wasmtime-b,,pass
 zlib,3.3.3,chromium-b,,builtin

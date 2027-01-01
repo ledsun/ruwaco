@@ -37,5 +37,5 @@ jobs:
           name: experiments
           path: |
             4.1/gems.csv
-            4.1/tests/*/Gemfile.lock
+            4.1/tests/*/*Gemfile.lock
             4.1/tests/*/results.toml

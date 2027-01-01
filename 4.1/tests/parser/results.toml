@@ -1,5 +1,6 @@
 [[results]]
 environment = "chromium-b"
+exclude = ["**/*.so"]
 gem = "parser"
 result = "pack-exclude"
 test = "test.rb"
@@ -10,6 +11,7 @@ Gemfile = "04986dbb4542852cb4b0beb503f8183d2116dfb851e199db6a2d441ade840f6c"
 "test.rb" = "cb8fb45fd0b9623872af33010cbe35a248bee2aed4d1cb27f0a405ff64a8e088"
 [[results]]
 environment = "wasmtime-b"
+exclude = ["**/*.so"]
 gem = "parser"
 result = "pack-exclude"
 test = "test.rb"

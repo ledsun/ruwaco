@@ -82,20 +82,34 @@ def test_files(dir)
   tests
 end
 
+def include_gemfile(test)
+  test.delete_suffix(".rb") + ".Gemfile"
+end
+
 def fingerprint(dir, test = "test.rb")
   files = ["Gemfile", "Gemfile.lock", test]
+  extra = include_gemfile(test)
+  if File.file?("#{dir}/#{extra}")
+    files << extra
+    files << "#{extra}.lock" if File.file?("#{dir}/#{extra}.lock")
+  end
   files << "build.sh" if File.file?("#{dir}/build.sh")
   files.to_h do |file|
     [file, Digest::SHA256.file("#{dir}/#{file}").hexdigest]
   end
 end
 
-def record(dir, name, version, id, result, test = "test.rb")
+def record(dir, name, version, id, result, test = "test.rb", additions: [])
   file = "#{dir}/results.toml"
   entries = File.exist?(file) ? TomlRB.load_file(file).fetch("results") : []
   row = { "gem" => name, "version" => version, "test" => test, "environment" => id,
           "result" => result,
           "sha256" => fingerprint(dir, test) }
+  row["exclude"] = ["**/*.so"] if result == "pack-exclude"
+  if result == "pack-include"
+    abort "Missing included gems" if additions.empty?
+    row["include"] = additions
+  end
   key = %w[gem version test environment]
   previous, entries = entries.partition { |old| old.values_at(*key) == row.values_at(*key) }
   if result == "fail" && row["sha256"].key?("build.sh") &&
@@ -110,17 +124,19 @@ end
 SPECS = <<~'RUBY'
   require "json"
   specs = Bundler.load.specs.reject { |s| s.name == "bundler" }
-  targets = Bundler.load.dependencies.reject { |dep| dep.groups == [:support] }
+  extras, base = Bundler.load.dependencies.partition { |dep| dep.groups == [:include] }
+  targets = base.reject { |dep| dep.groups == [:support] }
   abort "Expected one matching gem" unless targets.map(&:name) == ARGV
   target = Gem.loaded_specs.fetch(ARGV.first)
   puts JSON.generate([target.version.to_s, target.full_gem_path,
-                      specs.flat_map { |s| s.raw_require_paths.map { |p| File.join(s.full_gem_path, p) } }])
+                      specs.flat_map { |s| s.raw_require_paths.map { |p| File.join(s.full_gem_path, p) } },
+                      specs.to_h { |s| [s.name, s.version.to_s] }, extras.map(&:name).sort])
 RUBY
 
-def install_bundle(dir, gems)
+def install_bundle(dir, gems, gemfile = "Gemfile")
   env = { "BUNDLE_PATH" => gems, "BUNDLE_FORCE_RUBY_PLATFORM" => "true",
-          "BUNDLE_IGNORE_CONFIG" => "1", "BUNDLE_GEMFILE" => "#{dir}/Gemfile" }
-  lock = "#{dir}/Gemfile.lock"
+          "BUNDLE_IGNORE_CONFIG" => "1", "BUNDLE_GEMFILE" => "#{dir}/#{gemfile}" }
+  lock = "#{dir}/#{gemfile}.lock"
   original = File.binread(lock) if File.file?(lock)
   env["BUNDLE_FROZEN"] = original ? "true" : "false"
   bundle = lambda do |stage, *args|
@@ -130,6 +146,10 @@ def install_bundle(dir, gems)
   abort "Bundler changed #{lock}" if original && File.binread(lock) != original
   env["BUNDLE_FROZEN"] = "true"
   bundle
+end
+
+def bundle_specs(bundle, name)
+  JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
 end
 
 def default_specs(config, temp)
@@ -146,34 +166,59 @@ def builtin_candidate?(defaults, name, version)
   name != "minitest" && defaults.include?("#{name}-#{version}.gemspec")
 end
 
+def load_paths(config, gems, paths)
+  # The npm binary embeds /bundle. Keep external gems outside that tree.
+  mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
+  paths.map do |path|
+    abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
+    "-I#{path.sub(gems, mount)}"
+  end
+end
+
+def check_additions(original, expanded, additions)
+  abort "Include bundle changed existing gems" unless expanded.slice(*original.keys) == original
+  added = expanded.keys - original.keys
+  abort "Expected new gems in group :include" if additions.empty? || !(additions - added).empty?
+end
+
 def run(name, id, config, temp, defaults)
   abort "Invalid gem name" unless name.match?(/\A[\w-][\w.-]*\z/)
   dir = "#{ROOT}/#{MINOR}/tests/#{name}"
   gems = "#{WORK}/#{name}"
   bundle = install_bundle(dir, gems)
-  version, target, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
+  version, target, paths, original, extras = bundle_specs(bundle, name)
+  abort "Declare :include gems in a feature Gemfile" unless extras.empty?
   # Exercise the target installation itself for the minitest experiment.
   if name == "minitest" && version != config.fetch("minitest")
     abort "Minitest experiment must match the environment version"
   end
   framework = File.join(name == "minitest" ? target : MINITEST.full_gem_path, "lib")
-  # The npm binary embeds /bundle. Keep external gems outside that tree.
-  mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
-  includes = paths.map do |path|
-    abort "Unexpected gem location: #{path}" unless path.start_with?("#{gems}/")
-    "-I#{path.sub(gems, mount)}"
-  end
+  includes = load_paths(config, gems, paths)
   builtin = builtin_candidate?(defaults, name, version)
   test_files(dir).each do |test|
     puts "== #{name}/#{test}"
     inputs = fingerprint(dir, test)
     bundle.call("native", "exec", "ruby", "-I#{framework}", "#{ROOT}/scripts/runner.rb", "./#{test}")
-    result = wasm_result(gems, builtin: builtin) do |bundle_dir|
-      command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, includes, test),
+    guest = lambda do |bundle_dir, flags|
+      command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, flags, test),
               seconds: config.fetch("timeout_seconds"))
     end
+    result = wasm_result(gems, builtin: builtin) { |path| guest.call(path, includes) }
+    additions = []
+    extra = include_gemfile(test)
+    if result == "fail" && inputs.key?(extra)
+      puts "== retry with #{extra}"
+      expanded = "#{WORK}/include/#{name}/#{extra}"
+      retry_bundle = install_bundle(dir, expanded, extra)
+      _, _, extra_paths, versions, additions = bundle_specs(retry_bundle, name)
+      check_additions(original, versions, additions)
+      inputs["#{extra}.lock"] ||= Digest::SHA256.file("#{dir}/#{extra}.lock").hexdigest
+      if guest.call(expanded, load_paths(config, expanded, extra_paths))
+        result = "pack-include"
+      end
+    end
     abort "Inputs changed during test" unless inputs == fingerprint(dir, test)
-    record(dir, name, version, id, result, test)
+    record(dir, name, version, id, result, test, additions: additions)
   end
 end
 

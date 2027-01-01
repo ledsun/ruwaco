@@ -64,8 +64,26 @@ Bundler.with_unbundled_env do
       gem "helper", path: ".", group: :support
     GEMFILE
     bundle = install_bundle(dir, gems)
-    version, _, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, "demo"))
+    version, _, paths, original_specs, additions = bundle_specs(bundle, "demo")
+    raise unless additions.empty?
     raise "Expected target and support gem" unless version == "1.0" && paths.size == 2
+    File.write("#{dir}/data.gemspec", File.read("#{dir}/demo.gemspec").sub("demo", "data"))
+    File.write("#{dir}/lookup.Gemfile", <<~GEMFILE)
+      eval_gemfile "Gemfile"
+      gem "data", path: ".", group: :include
+    GEMFILE
+    expanded = install_bundle(dir, "#{dir}/expanded", "lookup.Gemfile")
+    _, _, _, versions, additions = bundle_specs(expanded, "demo")
+    check_additions(original_specs, versions, additions)
+    raise unless additions == ["data"]
+    [versions.merge("helper" => "2"), versions.except("demo"), original_specs].each do |invalid|
+      begin
+        check_additions(original_specs, invalid, additions)
+        raise "Accepted invalid include bundle"
+      rescue SystemExit => error
+        raise if error.success?
+      end
+    end
     original = File.binread(lock)
     bundle.call("check frozen mode", "exec", "ruby", "-e", "abort unless Bundler.frozen_bundle?")
     install_bundle(dir, gems)
@@ -120,5 +138,20 @@ Dir.mktmpdir do |dir|
   rows = TomlRB.load_file("#{dir}/results.toml").fetch("results")
   raise unless rows.map { |r| r.values_at("test", "result") } == [["first.rb", "need-build"], ["second.rb", "fail"]]
   raise unless rows.first.fetch("sha256").keys.sort == %w[Gemfile Gemfile.lock build.sh first.rb]
+end
+Dir.mktmpdir do |dir|
+  %w[Gemfile Gemfile.lock test.rb first.rb first.Gemfile first.Gemfile.lock].each do |file|
+    File.write("#{dir}/#{file}", file)
+  end
+  baseline = fingerprint(dir)
+  record(dir, "demo", "1", "wasi", "pack-include", "first.rb", additions: ["data"])
+  record(dir, "demo", "1", "wasi", "pack-exclude")
+  first, default = TomlRB.load_file("#{dir}/results.toml").fetch("results")
+  raise unless first["include"] == ["data"] && !first.key?("exclude")
+  raise unless default["exclude"] == ["**/*.so"] && !default.key?("include")
+  raise unless first["sha256"].key?("first.Gemfile")
+  File.write("#{dir}/first.Gemfile.lock", "changed")
+  raise if first["sha256"] == fingerprint(dir, "first.rb")
+  raise unless baseline == fingerprint(dir)
 end
 puts "Runner tests passed"

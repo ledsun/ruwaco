@@ -198,6 +198,7 @@ Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
 "number_helper.rb" = "0a60d932f798b4b67b324caeee2a92978179840713d421e5b94338dd1c23c57f"
 [[results]]
 environment = "chromium-b"
+exclude = ["**/*.so"]
 gem = "activesupport"
 result = "pack-exclude"
 test = "parameterize.rb"
@@ -209,6 +210,7 @@ Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
 "parameterize.rb" = "58dad987cec75dc19e2e23b7874d14701c02f7316c19a1efc42c3b764f87cdfd"
 [[results]]
 environment = "wasmtime-b"
+exclude = ["**/*.so"]
 gem = "activesupport"
 result = "pack-exclude"
 test = "parameterize.rb"
@@ -287,22 +289,28 @@ Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
 [[results]]
 environment = "chromium-b"
 gem = "activesupport"
-result = "need-build"
+include = ["tzinfo-data"]
+result = "pack-include"
 test = "time_zone.rb"
 version = "8.1.4.1"
 [results.sha256]
 Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
 "Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
 "build.sh" = "46a5e49b072700a29a1b0bba9dd4f2c8207aeffaca3f2c04604278112d17df9d"
+"time_zone.Gemfile" = "2dbf9218e9915b14fa8e6299d610dce8a5420f76f692734b02a5c9501526091c"
+"time_zone.Gemfile.lock" = "becc09788bb118d619a69fcac98f47798195ea7e75b55df7e4dabfefd1eb5929"
 "time_zone.rb" = "b62dce5a492803831bf09a80cbe2ba95e0c091d8438c998e4d47b10e2dd0a627"
 [[results]]
 environment = "wasmtime-b"
 gem = "activesupport"
-result = "need-build"
+include = ["tzinfo-data"]
+result = "pack-include"
 test = "time_zone.rb"
 version = "8.1.4.1"
 [results.sha256]
 Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
 "Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
 "build.sh" = "46a5e49b072700a29a1b0bba9dd4f2c8207aeffaca3f2c04604278112d17df9d"
+"time_zone.Gemfile" = "2dbf9218e9915b14fa8e6299d610dce8a5420f76f692734b02a5c9501526091c"
+"time_zone.Gemfile.lock" = "becc09788bb118d619a69fcac98f47798195ea7e75b55df7e4dabfefd1eb5929"
 "time_zone.rb" = "b62dce5a492803831bf09a80cbe2ba95e0c091d8438c998e4d47b10e2dd0a627"

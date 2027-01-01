@@ -37,8 +37,9 @@ After native success, apply the following checks in order for each environment. 
 1. **`builtin`** — The guest's default specifications must contain the exact gem name and resolved version. Check the inventory from `scripts/default_gems.rb` and confirm the same test passed without mounting the experiment bundle or adding its load paths. The harness supplies Minitest, so Minitest itself is ineligible.
 2. **`pass`** — If the default spec is absent, the version differs, or the bundle-free test reports failure, the runner tests the installed bundle. Record `pass` if it succeeds.
 3. **`pack-exclude`** — After a bundled guest failure, the runner retries with a temporary copy excluding `**/*.so` when present. A successful retry establishes `pack-exclude`.
-4. **`need-build`** — Verify the same test with a custom build after standard attempts fail. Record this only in environments where the custom build succeeds.
-5. **`fail`** — Keep this result for a confirmed guest failure with no successful retry or matching verified custom build.
+4. **`pack-include`** — When extra gems are needed only on Wasm, create a matching feature Gemfile (e.g. `time_zone.Gemfile` for `time_zone.rb` or `test.Gemfile` for `test.rb`). Use `eval_gemfile "Gemfile"` and declare additions with `group: :include`. Keep the baseline versions in the feature lockfile. The runner retries with the extra gems and the original extensions. Check `include` for the added names or `exclude` for the successful exclusion pattern.
+5. **`need-build`** — Verify the same test with a custom build after standard attempts fail. Record this only in environments where the custom build succeeds.
+6. **`fail`** — Keep this result for a confirmed guest failure with no successful retry or matching verified custom build.
 
 `builtin` means the standard distribution supplies the gem. Wasmtime mounts the official archive's `/usr` tree. Chromium uses the npm package's `dist/ruby+stdlib.wasm`. Both qualify. For example, `strscan` 3.2.1 passes without the experiment bundle on both. A matching gemspec alone is insufficient.
 
@@ -64,7 +65,7 @@ Confirm each guest ran the same nonempty test suite with zero failures, errors a
 
 ## Record and verify results
 
-The standard runner records `builtin`, `pass`, `pack-exclude` and `fail` automatically. It can retain an earlier `need-build` when all input hashes match. Verify current custom success from the build and guest logs.
+The standard runner records `builtin`, `pass`, `pack-exclude`, `pack-include` and `fail` automatically. It can retain an earlier `need-build` when all input hashes match. Verify current custom success from the build and guest logs.
 
 After adding or changing `build.sh`, rerun the standard checks to refresh hashes. Use the following command only for verified custom successes, once per environment and test file. Replace the example version and environment ID with the measured values.
 
