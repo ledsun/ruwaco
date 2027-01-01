@@ -3,7 +3,7 @@ require "fileutils"
 require_relative "../scripts/generate_csv"
 
 Dir.mktmpdir do |root|
-  header = "gem,version,environment,result\n"
+  header = "gem,version,environment,feature,result\n"
   raise unless Results.generate(root) == header
 
   dir = "#{root}/tests/demo"
@@ -12,8 +12,13 @@ Dir.mktmpdir do |root|
     { "gem" => "demo", "version" => "1", "test" => "test.rb",
       "environment" => %(例, "#{id}"), "result" => "fail" }
   end
+  rows << rows.last.merge("test" => "require_all.rb", "result" => "pass")
   File.write("#{dir}/results.toml", TomlRB.dump("results" => rows))
-  expected = header + %w[a b].map { |id| %(demo,1,"例, ""#{id}""",fail) + "\n" }.join
+  expected = header + <<~CSV
+    demo,1,"例, ""a""",,fail
+    demo,1,"例, ""a""",require_all,pass
+    demo,1,"例, ""b""",,fail
+  CSV
   2.times { raise unless Results.generate(root) == expected }
 end
 puts "CSV tests passed"

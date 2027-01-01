@@ -110,4 +110,15 @@ Dir.mktmpdir do |dir|
   File.delete("#{dir}/build.sh")
   check.call("fail")
 end
+Dir.mktmpdir do |dir|
+  %w[Gemfile Gemfile.lock first.rb second.rb build.sh].each { |name| File.write("#{dir}/#{name}", name) }
+  raise unless test_files(dir) == %w[first.rb second.rb]
+  record(dir, "demo", "1", "wasi", "need-build", "first.rb")
+  File.write("#{dir}/second.rb", "changed")
+  record(dir, "demo", "1", "wasi", "fail", "second.rb")
+  record(dir, "demo", "1", "wasi", "fail", "first.rb")
+  rows = TomlRB.load_file("#{dir}/results.toml").fetch("results")
+  raise unless rows.map { |r| r.values_at("test", "result") } == [["first.rb", "need-build"], ["second.rb", "fail"]]
+  raise unless rows.first.fetch("sha256").keys.sort == %w[Gemfile Gemfile.lock build.sh first.rb]
+end
 puts "Runner tests passed"

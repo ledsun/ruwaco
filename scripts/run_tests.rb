@@ -75,20 +75,27 @@ def prepare(c, temp)
   command("extract", "tar", "xzf", archive, "-C", temp, "--strip-components=1")
 end
 
-def fingerprint(dir)
-  files = %w[Gemfile Gemfile.lock test.rb]
+def test_files(dir)
+  tests = Dir.children(dir).select { |file| file.end_with?(".rb") && File.file?(File.join(dir, file)) }.sort
+  abort "No tests in #{dir}" if tests.empty?
+  tests.each { |file| abort "Invalid test name: #{file}" unless file.match?(/\A[\w-]+\.rb\z/) }
+  tests
+end
+
+def fingerprint(dir, test = "test.rb")
+  files = ["Gemfile", "Gemfile.lock", test]
   files << "build.sh" if File.file?("#{dir}/build.sh")
   files.to_h do |file|
     [file, Digest::SHA256.file("#{dir}/#{file}").hexdigest]
   end
 end
 
-def record(dir, name, version, id, result)
+def record(dir, name, version, id, result, test = "test.rb")
   file = "#{dir}/results.toml"
   entries = File.exist?(file) ? TomlRB.load_file(file).fetch("results") : []
-  row = { "gem" => name, "version" => version, "test" => "test.rb", "environment" => id,
+  row = { "gem" => name, "version" => version, "test" => test, "environment" => id,
           "result" => result,
-          "sha256" => fingerprint(dir) }
+          "sha256" => fingerprint(dir, test) }
   key = %w[gem version test environment]
   previous, entries = entries.partition { |old| old.values_at(*key) == row.values_at(*key) }
   if result == "fail" && row["sha256"].key?("build.sh") &&
@@ -97,7 +104,7 @@ def record(dir, name, version, id, result)
   end
   entries << row
   File.write(file, TomlRB.dump("results" => entries.sort_by { |r| r.values_at(*key) }))
-  puts "#{name} #{version} #{id} #{row.fetch("result")}"
+  puts "#{name} #{version} #{id} #{test} #{row.fetch("result")}"
 end
 
 SPECS = <<~'RUBY'
@@ -145,13 +152,11 @@ def run(name, id, config, temp, defaults)
   gems = "#{WORK}/#{name}"
   bundle = install_bundle(dir, gems)
   version, target, paths = JSON.parse(bundle.call("specs", "exec", "ruby", "-e", SPECS, name))
-  inputs = fingerprint(dir)
   # Exercise the target installation itself for the minitest experiment.
   if name == "minitest" && version != config.fetch("minitest")
     abort "Minitest experiment must match the environment version"
   end
   framework = File.join(name == "minitest" ? target : MINITEST.full_gem_path, "lib")
-  bundle.call("native", "exec", "ruby", "-I#{framework}", "#{ROOT}/scripts/runner.rb", "./test.rb")
   # The npm binary embeds /bundle. Keep external gems outside that tree.
   mount = config.fetch("source") == "npm" ? "/gems" : "/bundle"
   includes = paths.map do |path|
@@ -159,12 +164,17 @@ def run(name, id, config, temp, defaults)
     "-I#{path.sub(gems, mount)}"
   end
   builtin = builtin_candidate?(defaults, name, version)
-  result = wasm_result(gems, builtin: builtin) do |bundle_dir|
-    command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, includes),
-            seconds: config.fetch("timeout_seconds"))
+  test_files(dir).each do |test|
+    puts "== #{name}/#{test}"
+    inputs = fingerprint(dir, test)
+    bundle.call("native", "exec", "ruby", "-I#{framework}", "#{ROOT}/scripts/runner.rb", "./#{test}")
+    result = wasm_result(gems, builtin: builtin) do |bundle_dir|
+      command("wasm", *guest_command(config, temp, dir, framework, bundle_dir, includes, test),
+              seconds: config.fetch("timeout_seconds"))
+    end
+    abort "Inputs changed during test" unless inputs == fingerprint(dir, test)
+    record(dir, name, version, id, result, test)
   end
-  abort "Inputs changed during test" unless inputs == fingerprint(dir)
-  record(dir, name, version, id, result)
 end
 
 def wasm_result(gems, builtin: false)
@@ -196,9 +206,9 @@ def wasm_result(gems, builtin: false)
   end
 end
 
-def guest_command(config, temp, dir, framework, gems, includes)
+def guest_command(config, temp, dir, framework, gems, includes, test = "test.rb")
   includes = [] unless gems
-  args = ["--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby")]
+  args = ["--disable-gems", "-I/minitest", *includes, "/scripts/guest.rb", config.fetch("ruby"), test]
   mounts = [["/test", dir], ["/minitest", framework], ["/scripts", "#{ROOT}/scripts"]]
   if config.fetch("runtime") == "chromium"
     includes.each do |flag|

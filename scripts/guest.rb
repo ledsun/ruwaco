@@ -10,7 +10,7 @@ rescue NotImplementedError => error
   exit 1
 end
 
-unless Runner.run("/test/test.rb")
+unless Runner.run("/test/#{ARGV.shift || "test.rb"}")
   $stdout.flush # The host checks the last line of merged stdout and stderr.
   warn "RUWACO_EXIT=1"
   exit 1

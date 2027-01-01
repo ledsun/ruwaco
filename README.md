@@ -25,12 +25,20 @@ match the gem name **and version**, then check the test and environment.
 For example, the [kramdown test](4.1/tests/kramdown/test.rb) converts a Markdown
 heading to HTML. Its result says nothing about other input formats.
 
-Each UTF-8 row describes one experiment. The columns are `gem`, `version`,
-`environment` and [`result`](#result-values).
+Each UTF-8 row describes one test file. The columns are `gem`, `version`,
+`environment`, `feature` and [`result`](#result-values).
+
+The feature is the filename without `.rb`. A blank feature identifies `test.rb`
+and covers only the operations in that file. For example, Active Support has
+separate tests for [inflector](4.1/tests/activesupport/inflector.rb) and
+[require_all](4.1/tests/activesupport/require_all.rb). The latter checks
+`require "active_support/all"` and a string conversion. Each file runs in a
+fresh native process and a fresh Wasm instance, sharing the gem's lockfile.
+There is no aggregate result for a gem.
 
 - [4.1/environments.toml](4.1/environments.toml) pins each runtime and its SHA-256 digest.
 - [4.1/tests/](4.1/tests/) contains a directory per gem with its Gemfile,
-  lockfile, smoke test and results.toml. Each result includes input SHA-256
+  lockfile, one or more smoke tests and results.toml. Each result includes input SHA-256
   hashes. For older results, find the matching files in version control.
 - [scripts/](scripts/) runs experiments and derives the CSV from TOML.
 
@@ -153,8 +161,17 @@ bundle exec ruby scripts/check_static_chromium.rb bigdecimal /path/to/bigdecimal
 bundle exec ruby scripts/check_static_chromium.rb liquid /path/to/liquid/ruby.wasm
 ```
 
-This check runs the same guest test and leaves result recording to the
-reviewer. The additional SQLite file persistence checks run only in Wasmtime.
+The Chromium check runs all test files by default. To check one feature, pass
+its filename as the third argument, for example
+`bundle exec ruby scripts/check_static_chromium.rb activesupport /path/to/ruby.wasm number_helper.rb`.
+Review each file separately before recording a custom result. The additional
+SQLite file persistence checks run only in Wasmtime.
+
+For Active Support, `bash 4.1/tests/activesupport/build.sh` links BigDecimal
+and includes `tzinfo-data`. The latter supplies the time zone database for
+`time_zone`. The script runs all features and exits with a failure if any fail.
+The `json` and `require_all` tests still fail when `ipaddr` loads `socket`.
+Ruby warns that the JSON parser and generator are already registered.
 
 The first install creates a missing experiment Gemfile.lock. Subsequent
 installs and all `bundle exec` steps use frozen mode so Bundler preserves
@@ -176,8 +193,8 @@ bundle exec ruby test/generate_csv_test.rb
 
 ## Contribute
 
-Add two files and open a pull request. CI runs Wasmtime and Chromium and produces
-an artifact for review. See [Contributing](CONTRIBUTING.md).
+Open a pull request with a Gemfile and one or more tests. CI runs Wasmtime
+and Chromium and produces an artifact for review. See [Contributing](CONTRIBUTING.md).
 
 ## License
 

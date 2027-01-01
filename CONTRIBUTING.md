@@ -1,7 +1,7 @@
 # Contributing to Ruwaco
 
 Pick a gem published on RubyGems.org. Create `4.1/tests/<gem-name>/`
-using the exact gem name. Submit just two files.
+using the exact gem name. Submit a Gemfile and one or more test files.
 
 ## Gemfile
 
@@ -17,7 +17,18 @@ gem "kramdown"
 If the target requires an undeclared dependency on native Ruby, add it with
 `group: :support` and explain why in a comment. See the [Liquid Gemfile](4.1/tests/liquid/Gemfile).
 
-## test.rb
+## Test files
+
+Use `test.rb` for a single smoke test. To report individual features, use
+names like `inflector.rb` and `require_all.rb`. A named suite can omit
+`test.rb`. Each top-level `.rb` file is an independent test. Use letters
+(A–Z, a–z), digits, underscores and hyphens in the basename. Require
+everything each test needs in its own file.
+
+The CSV uses the basename as `feature`, leaving it blank for `test.rb`.
+The `test` field in `results.toml` keeps the filename including the extension.
+When splitting or renaming tests, remove superseded rows for the current
+version from `results.toml` and regenerate the CSV.
 
 Exercise a representative operation and check the output.
 Keep the test short, deterministic and independent of external services.

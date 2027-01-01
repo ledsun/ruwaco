@@ -22,6 +22,8 @@ Preserve existing inputs and lockfiles for reruns. For a new experiment, follow 
 
 Write a deterministic `Minitest::Test` that checks the output of a representative operation without external services. The runner supplies Minitest and runs the suite. Omit `minitest/autorun`.
 
+Use `test.rb` for a default smoke test (blank CSV feature) or independent named files such as `inflector.rb` (feature `inflector`). A named suite can omit `test.rb`. Every top-level Ruby file runs separately. Match the exact filename in `results.toml` and check each feature independently.
+
 ## Run the standard checks
 
 ```bash
@@ -64,21 +66,22 @@ Confirm each guest ran the same nonempty test suite with zero failures, errors a
 
 The standard runner records `builtin`, `pass`, `pack-exclude` and `fail` automatically. It can retain an earlier `need-build` when all input hashes match. Verify current custom success from the build and guest logs.
 
-After adding or changing `build.sh`, rerun the standard checks to refresh hashes. Use the following command only for verified custom successes, once per environment. Replace the example version and environment ID with the measured values.
+After adding or changing `build.sh`, rerun the standard checks to refresh hashes. Use the following command only for verified custom successes, once per environment and test file. Replace the example version and environment ID with the measured values.
 
 ```bash
 version=5.14.1
 env_id=wasmtime-b
+test_file=test.rb
 bundle exec ruby -e '
   require_relative "scripts/run_tests"
-  dir, name, version, id = ARGV
+  dir, name, version, id, test = ARGV
   rows = TomlRB.load_file(File.join(dir, "results.toml")).fetch("results")
-  row = rows.find { |r| r.values_at("gem", "version", "environment", "test") == [name, version, id, "test.rb"] }
-  hashes = fingerprint(dir)
+  row = rows.find { |r| r.values_at("gem", "version", "environment", "test") == [name, version, id, test] }
+  hashes = fingerprint(dir, test)
   abort "Check standard results and inputs" unless row && %w[fail need-build].include?(row["result"]) &&
     hashes.key?("build.sh") && row["sha256"] == hashes
-  record(dir, name, version, id, "need-build")
-' "$dir" "$gem_name" "$version" "$env_id"
+  record(dir, name, version, id, "need-build", test)
+' "$dir" "$gem_name" "$version" "$env_id" "$test_file"
 ```
 
 Regenerate the CSV and review the affected rows and input hashes. Keep unrelated changes separate.

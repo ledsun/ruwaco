@@ -49,7 +49,7 @@ Bundler.with_unbundled_env do
                            nil, ["-I#{mount}/lib"])
       raise if bare.any? { |arg| arg.include?("#{mount}/lib") || arg.end_with?("::/bundle") }
       command = guest_command(config, temp, "#{temp}/test", "#{MINITEST.full_gem_path}/lib",
-                              temp, ["-I#{mount}/lib"])
+                              temp, ["-I#{mount}/lib"], "named.rb")
 
       {
         "assert_equal 42, FIXTURE" => [0, "1 runs, 1 assertions"],
@@ -58,7 +58,7 @@ Bundler.with_unbundled_env do
         "skip" => [1, "Skipped tests"],
         nil => [1, "No tests ran"]
       }.each do |body, (code, message)|
-        File.write("#{temp}/test/test.rb", <<~TEST)
+        File.write("#{temp}/test/named.rb", <<~TEST)
           require "fixture"
           class ExampleTest < Minitest::Test
             #{ "def test_example = (#{body})" if body }

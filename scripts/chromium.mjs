@@ -73,9 +73,10 @@ try {
       // The npm module is a reactor. RubyVM supplies the JS imports and initializes Ruby.
       const { RubyVM } = globalThis["ruby-wasm-wasi"];
       // Pass the script and its arguments through ARGV, just as the CLI does.
+      const script = args.findIndex(arg => !arg.startsWith("-"));
       const { vm } = await RubyVM.instantiateModule({
         module: await WebAssembly.compile(bytes), wasip1: wasi,
-        args: ["ruby", ...args.slice(0, -2), "-e_=0", "--", ...args.slice(-2)],
+        args: ["ruby", ...args.slice(0, script), "-e_=0", "--", ...args.slice(script)],
       });
       const code = vm.eval(`
         begin
