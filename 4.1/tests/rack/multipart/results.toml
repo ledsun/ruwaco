@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "rack"
+reason = "Rack uses Tempfile for uploaded files, but Dir.tmpdir cannot find a writable temporary directory in this environment."
+result = "fail"
+version = "3.2.9"
+[results.sha256]
+Gemfile = "85714fdf4e01ef9a6bf6c6330f06ebe76a919000fff700b02986fb5eef76a12c"
+"Gemfile.lock" = "f818b001f625b082fac2d6d6f7ce12544c9b45bff170edf7aa7ed3feb8cf6e58"
+"multipart/test.rb" = "246cec8f55c34678df68e3bc4d7ac3152b52bc3c31375b048f9ba6897d0f40d0"
+[[results]]
+environment = "wasmtime-b"
+gem = "rack"
+reason = "Rack uses Tempfile for uploaded files, but Dir.tmpdir cannot find a writable temporary directory in this environment."
+result = "fail"
+version = "3.2.9"
+[results.sha256]
+Gemfile = "85714fdf4e01ef9a6bf6c6330f06ebe76a919000fff700b02986fb5eef76a12c"
+"Gemfile.lock" = "f818b001f625b082fac2d6d6f7ce12544c9b45bff170edf7aa7ed3feb8cf6e58"
+"multipart/test.rb" = "246cec8f55c34678df68e3bc4d7ac3152b52bc3c31375b048f9ba6897d0f40d0"

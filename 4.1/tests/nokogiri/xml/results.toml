@@ -1,0 +1,22 @@
+[[results]]
+build = "xml/build.sh"
+environment = "chromium-b"
+gem = "nokogiri"
+result = "need-build"
+version = "1.20.0"
+[results.sha256]
+Gemfile = "94a0dd1ad7ebdfc936047f174d36596ea0aa8e021e22383de18104abfaa70ab0"
+"Gemfile.lock" = "05cfa8edd184e3e45b8ea3a63e6e6b6d63d822c964f2d0bfeee0807641ad2453"
+"xml/build.sh" = "5cbe2d823511801c81952d6bb4d25c79c8c6fd3c5072934a82c595cad73c9e17"
+"xml/test.rb" = "5eb74ff4554648418779a1325738f50a17fd0a3e16603fb4d98337ed447f0a16"
+[[results]]
+build = "xml/build.sh"
+environment = "wasmtime-b"
+gem = "nokogiri"
+result = "need-build"
+version = "1.20.0"
+[results.sha256]
+Gemfile = "94a0dd1ad7ebdfc936047f174d36596ea0aa8e021e22383de18104abfaa70ab0"
+"Gemfile.lock" = "05cfa8edd184e3e45b8ea3a63e6e6b6d63d822c964f2d0bfeee0807641ad2453"
+"xml/build.sh" = "5cbe2d823511801c81952d6bb4d25c79c8c6fd3c5072934a82c595cad73c9e17"
+"xml/test.rb" = "5eb74ff4554648418779a1325738f50a17fd0a3e16603fb4d98337ed447f0a16"

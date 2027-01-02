@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "activesupport"
+reason = "Even with BigDecimal and JSON statically linked, MessageVerifier loads ipaddr through Active Support JSON, which requires the unavailable socket library."
+result = "fail"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"message_verifier/test.rb" = "6a1a7f8b3b5f19525bd8d189748648c71e0fee2569ce1966fb603364d68ae27c"
+[[results]]
+environment = "wasmtime-b"
+gem = "activesupport"
+reason = "Even with BigDecimal and JSON statically linked, MessageVerifier loads ipaddr through Active Support JSON, which requires the unavailable socket library."
+result = "fail"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "c275e2c4e31073d1b3f3b299d11765d40d7d751c85fe0246e30d8a3d89f35cde"
+"Gemfile.lock" = "e6c19ccd1ef2779934afae05109805bb7910e1dbc46445719efd3256ded311c4"
+"message_verifier/test.rb" = "6a1a7f8b3b5f19525bd8d189748648c71e0fee2569ce1966fb603364d68ae27c"

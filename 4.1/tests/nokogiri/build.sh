@@ -2,7 +2,8 @@
 set -euo pipefail
 
 test_dir=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$test_dir/../../.." && pwd)
+gem_dir=$(cd "$(dirname "$(realpath "$0")")" && pwd)
+root=$(cd "$gem_dir/../../.." && pwd)
 minitest=$(cd "$root" && bundle info --path minitest)
 mkdir -p "$root/.work"
 work=$(mktemp -d "$root/.work/nokogiri-wasi.XXXXXXXX")
@@ -14,7 +15,7 @@ ruby -e 'abort "Expected Ruby 4.1.0 on Linux x64" unless RUBY_VERSION == "4.1.0"
 unset WASI_SDK_PATH RUBY_WASM_EXPERIMENTAL_DYNAMIC_LINKING RUBY_WASM_EXPERIMENTAL_COMPONENT_MODEL
 unset RUBY_WASM_ADDITIONAL_EXTS CONFIGURE_ARGS
 export BUNDLE_GEMFILE="$work/Gemfile" BUNDLE_FORCE_RUBY_PLATFORM=true BUNDLE_IGNORE_CONFIG=1
-cp "$test_dir/Gemfile.lock" .
+cp "$gem_dir/Gemfile.lock" .
 cat > Gemfile <<'GEMS'
 source "https://rubygems.org"
 gem "nokogiri", "= 1.20.0", path: "nokogiri-1.20.0"
