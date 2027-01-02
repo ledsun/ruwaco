@@ -148,7 +148,11 @@ rexml,3.5.3,wasmtime-b,,pass
 securerandom,0.4.1,chromium-b,,builtin
 securerandom,0.4.1,wasmtime-b,,builtin
 sqlite3,2.12.0,chromium-b,,need-build
+sqlite3,2.12.0,chromium-b,aggregate,need-build
+sqlite3,2.12.0,chromium-b,user_defined_function,need-build
 sqlite3,2.12.0,wasmtime-b,,need-build
+sqlite3,2.12.0,wasmtime-b,aggregate,need-build
+sqlite3,2.12.0,wasmtime-b,user_defined_function,need-build
 stringio,3.2.3,chromium-b,,builtin
 stringio,3.2.3,wasmtime-b,,builtin
 strscan,3.2.1,chromium-b,,builtin

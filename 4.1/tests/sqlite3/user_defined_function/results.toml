@@ -1,0 +1,22 @@
+[[results]]
+build = "user_defined_function/build.sh"
+environment = "chromium-b"
+gem = "sqlite3"
+result = "need-build"
+version = "2.12.0"
+[results.sha256]
+Gemfile = "54b3a75fe94ebc0ecf2744b33de9847bc0da75612d11c63bc675dfd5e00df6be"
+"Gemfile.lock" = "210da608cc4446c2644548c983397971eba24780179361a01c8a3411d263b235"
+"user_defined_function/build.sh" = "c0582583f9d6dc808894ff78eedb20d9833a4ffe1ee03e3f8b3b453667fc9105"
+"user_defined_function/test.rb" = "e8f6cc1159b1a2ec7ab46035890a589e0705589cfdb9e79474680104c66844cd"
+[[results]]
+build = "user_defined_function/build.sh"
+environment = "wasmtime-b"
+gem = "sqlite3"
+result = "need-build"
+version = "2.12.0"
+[results.sha256]
+Gemfile = "54b3a75fe94ebc0ecf2744b33de9847bc0da75612d11c63bc675dfd5e00df6be"
+"Gemfile.lock" = "210da608cc4446c2644548c983397971eba24780179361a01c8a3411d263b235"
+"user_defined_function/build.sh" = "c0582583f9d6dc808894ff78eedb20d9833a4ffe1ee03e3f8b3b453667fc9105"
+"user_defined_function/test.rb" = "e8f6cc1159b1a2ec7ab46035890a589e0705589cfdb9e79474680104c66844cd"

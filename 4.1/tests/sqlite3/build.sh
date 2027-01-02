@@ -2,7 +2,8 @@
 set -euo pipefail
 
 test_dir=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$test_dir/../../.." && pwd)
+gem_dir=$(cd "$(dirname "$(realpath "$0")")" && pwd)
+root=$(cd "$gem_dir/../../.." && pwd)
 minitest=$(cd "$root" && bundle info --path minitest)
 mkdir -p "$root/.work"
 work=$(mktemp -d "$root/.work/sqlite3-wasi.XXXXXXXX")
@@ -14,7 +15,7 @@ ruby -e 'abort "Expected Ruby 4.1.0 on Linux x64" unless RUBY_VERSION == "4.1.0"
 unset WASI_SDK_PATH RUBY_WASM_EXPERIMENTAL_DYNAMIC_LINKING RUBY_WASM_EXPERIMENTAL_COMPONENT_MODEL
 unset RUBY_WASM_ADDITIONAL_EXTS CONFIGURE_ARGS
 export BUNDLE_GEMFILE="$work/Gemfile" BUNDLE_FORCE_RUBY_PLATFORM=true BUNDLE_IGNORE_CONFIG=1
-cp "$test_dir/Gemfile.lock" .
+cp "$gem_dir/Gemfile.lock" .
 cat > Gemfile <<'GEMS'
 source "https://rubygems.org"
 gem "sqlite3", "= 2.12.0"
@@ -73,6 +74,7 @@ run_guest() {
 }
 
 run_guest
+if [[ "$test_dir" != "$gem_dir" ]]; then exit 0; fi
 mkdir data
 run_guest --dir data::/data --env RUWACO_SQLITE_PHASE=write
 test -s data/users.db
