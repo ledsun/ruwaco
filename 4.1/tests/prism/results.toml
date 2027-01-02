@@ -7,7 +7,7 @@ version = "2.3.0"
 [results.sha256]
 Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
 "Gemfile.lock" = "c4b1611bb56e3bda6026aa9fa096e4295580a6ad47e5814561fa0db0e8301e04"
-"build.sh" = "5ecb42c72141cff65c6e3f99d6c42a2c5c04b3175144f1fe2deb99b70aa0b78e"
+"build.sh" = "35d315995257d6c6cbb1368dfcbd821f4e8762ac9c820f1d88b77f269a3dcb92"
 "test.rb" = "33ee05e348e3c171f238f034e77341710fafd304a783a66e122baa275bc0f2db"
 [[results]]
 build = "build.sh"
@@ -18,5 +18,5 @@ version = "2.3.0"
 [results.sha256]
 Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
 "Gemfile.lock" = "c4b1611bb56e3bda6026aa9fa096e4295580a6ad47e5814561fa0db0e8301e04"
-"build.sh" = "5ecb42c72141cff65c6e3f99d6c42a2c5c04b3175144f1fe2deb99b70aa0b78e"
+"build.sh" = "35d315995257d6c6cbb1368dfcbd821f4e8762ac9c820f1d88b77f269a3dcb92"
 "test.rb" = "33ee05e348e3c171f238f034e77341710fafd304a783a66e122baa275bc0f2db"

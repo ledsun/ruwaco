@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+exclude = ["**/*.so"]
+gem = "parser"
+result = "pack-exclude"
+version = "3.3.14.0"
+[results.sha256]
+Gemfile = "04986dbb4542852cb4b0beb503f8183d2116dfb851e199db6a2d441ade840f6c"
+"Gemfile.lock" = "1b86469143bdafcc7495ff53da7564fdb179744aa36c7c468acdaaf15b67ba7d"
+"rewriter/test.rb" = "f55fd8e6e5cd5d9ff9b096556b1b8fdbb56247b961ed72033933d29983128f62"
+[[results]]
+environment = "wasmtime-b"
+exclude = ["**/*.so"]
+gem = "parser"
+result = "pack-exclude"
+version = "3.3.14.0"
+[results.sha256]
+Gemfile = "04986dbb4542852cb4b0beb503f8183d2116dfb851e199db6a2d441ade840f6c"
+"Gemfile.lock" = "1b86469143bdafcc7495ff53da7564fdb179744aa36c7c468acdaaf15b67ba7d"
+"rewriter/test.rb" = "f55fd8e6e5cd5d9ff9b096556b1b8fdbb56247b961ed72033933d29983128f62"

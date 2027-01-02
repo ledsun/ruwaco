@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "logger"
+reason = "File#flock raises Errno::EINVAL on the existing log file, so Logger skips size-based rotation and creates no backup."
+result = "fail"
+version = "1.7.0"
+[results.sha256]
+Gemfile = "4148103e76a09ade2ccb09aa3579e2e0dd8a7cba349e996f2e1822c1bad9b14e"
+"Gemfile.lock" = "aab65f907e970c32ed9572ce15aacee29e79ae6397f1e503f0d511645813b35c"
+"rotation/test.rb" = "f5cd5ba87ae24bbac509a5f921fe720e123db9109377bf96b809b09c0bbb3bcd"
+[[results]]
+environment = "wasmtime-b"
+gem = "logger"
+reason = "File#flock raises Errno::EINVAL on the existing log file, so Logger skips size-based rotation and creates no backup."
+result = "fail"
+version = "1.7.0"
+[results.sha256]
+Gemfile = "4148103e76a09ade2ccb09aa3579e2e0dd8a7cba349e996f2e1822c1bad9b14e"
+"Gemfile.lock" = "aab65f907e970c32ed9572ce15aacee29e79ae6397f1e503f0d511645813b35c"
+"rotation/test.rb" = "f5cd5ba87ae24bbac509a5f921fe720e123db9109377bf96b809b09c0bbb3bcd"

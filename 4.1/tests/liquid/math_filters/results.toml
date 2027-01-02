@@ -1,0 +1,22 @@
+[[results]]
+build = "math_filters/build.sh"
+environment = "chromium-b"
+gem = "liquid"
+result = "need-build"
+version = "5.14.1"
+[results.sha256]
+Gemfile = "c7fce7b14d2526a9c3e1bd0c7444e37b42fa125cfab40d085bd6e395047c51a7"
+"Gemfile.lock" = "4ec880a7f5f9ccb0cc5066c120a18bb1e9ca0172cd5689b2cbcb3b421665b5d7"
+"math_filters/build.sh" = "5c88ffad337e53ce77b0e8215e282349cb9a8af27daddbc8ffddd8eb2cb7e45b"
+"math_filters/test.rb" = "30e5990e6096906ca3fe1b0c263dfe6fb7bed657475312e02a8f6e33f2d586a4"
+[[results]]
+build = "math_filters/build.sh"
+environment = "wasmtime-b"
+gem = "liquid"
+result = "need-build"
+version = "5.14.1"
+[results.sha256]
+Gemfile = "c7fce7b14d2526a9c3e1bd0c7444e37b42fa125cfab40d085bd6e395047c51a7"
+"Gemfile.lock" = "4ec880a7f5f9ccb0cc5066c120a18bb1e9ca0172cd5689b2cbcb3b421665b5d7"
+"math_filters/build.sh" = "5c88ffad337e53ce77b0e8215e282349cb9a8af27daddbc8ffddd8eb2cb7e45b"
+"math_filters/test.rb" = "30e5990e6096906ca3fe1b0c263dfe6fb7bed657475312e02a8f6e33f2d586a4"

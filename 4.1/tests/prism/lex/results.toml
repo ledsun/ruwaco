@@ -1,0 +1,22 @@
+[[results]]
+build = "lex/build.sh"
+environment = "chromium-b"
+gem = "prism"
+result = "need-build"
+version = "2.3.0"
+[results.sha256]
+Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
+"Gemfile.lock" = "c4b1611bb56e3bda6026aa9fa096e4295580a6ad47e5814561fa0db0e8301e04"
+"lex/build.sh" = "35d315995257d6c6cbb1368dfcbd821f4e8762ac9c820f1d88b77f269a3dcb92"
+"lex/test.rb" = "509dbc63d95995fe715a9c08627707ca30214bffc15528a2c00672dc8da771e0"
+[[results]]
+build = "lex/build.sh"
+environment = "wasmtime-b"
+gem = "prism"
+result = "need-build"
+version = "2.3.0"
+[results.sha256]
+Gemfile = "ff7600cbef8d35e15fa395bbac0d9be2e50728628790ae1affd6bcefcd61da51"
+"Gemfile.lock" = "c4b1611bb56e3bda6026aa9fa096e4295580a6ad47e5814561fa0db0e8301e04"
+"lex/build.sh" = "35d315995257d6c6cbb1368dfcbd821f4e8762ac9c820f1d88b77f269a3dcb92"
+"lex/test.rb" = "509dbc63d95995fe715a9c08627707ca30214bffc15528a2c00672dc8da771e0"

@@ -1,0 +1,24 @@
+[[results]]
+environment = "chromium-b"
+gem = "tzinfo"
+include = ["tzinfo-data"]
+result = "pack-include"
+version = "2.0.6"
+[results.sha256]
+Gemfile = "e7c17f75da4dba6740b37e909fc9ffdacdf6f9204b12fe3952d8957f542911bf"
+"Gemfile.lock" = "3ae9969e36c3440dbc17356a2e4434c85234b560a93893f3d5504b8996331d6f"
+"dst/include/Gemfile" = "c910bcb73daa4099d3c2594016917dcc10e6d562306ea9d3918e4f834c71947d"
+"dst/include/Gemfile.lock" = "abd27ee6f31944bf93a83d40da6345b37ac0c506af8cda5278ac0d04ab7fff13"
+"dst/test.rb" = "91dfc445ac71c181962e48cde080b9a8c04663e8b67c5ad11143f8ed5b2d7d8b"
+[[results]]
+environment = "wasmtime-b"
+gem = "tzinfo"
+include = ["tzinfo-data"]
+result = "pack-include"
+version = "2.0.6"
+[results.sha256]
+Gemfile = "e7c17f75da4dba6740b37e909fc9ffdacdf6f9204b12fe3952d8957f542911bf"
+"Gemfile.lock" = "3ae9969e36c3440dbc17356a2e4434c85234b560a93893f3d5504b8996331d6f"
+"dst/include/Gemfile" = "c910bcb73daa4099d3c2594016917dcc10e6d562306ea9d3918e4f834c71947d"
+"dst/include/Gemfile.lock" = "abd27ee6f31944bf93a83d40da6345b37ac0c506af8cda5278ac0d04ab7fff13"
+"dst/test.rb" = "91dfc445ac71c181962e48cde080b9a8c04663e8b67c5ad11143f8ed5b2d7d8b"
