@@ -1,0 +1,18 @@
+[[results]]
+environment = "chromium-b"
+gem = "i18n"
+result = "pass"
+version = "1.15.2"
+[results.sha256]
+Gemfile = "f98a1400247266a118d595debe4ca2043ee0353430d3d113124b8e65e2a43648"
+"Gemfile.lock" = "b9b1cc1af2a1e9c4478d8f266b27ae299d528c42cddb03a18f5a20f068907047"
+"localize/test.rb" = "fa67a5dc93d29c1de0c009abcb8e3a0eb92fb4c634da188cd45ba35dcf381d69"
+[[results]]
+environment = "wasmtime-b"
+gem = "i18n"
+result = "pass"
+version = "1.15.2"
+[results.sha256]
+Gemfile = "f98a1400247266a118d595debe4ca2043ee0353430d3d113124b8e65e2a43648"
+"Gemfile.lock" = "b9b1cc1af2a1e9c4478d8f266b27ae299d528c42cddb03a18f5a20f068907047"
+"localize/test.rb" = "fa67a5dc93d29c1de0c009abcb8e3a0eb92fb4c634da188cd45ba35dcf381d69"

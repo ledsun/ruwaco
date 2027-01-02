@@ -1,0 +1,18 @@
+[[results]]
+environment = "chromium-b"
+gem = "thor"
+result = "pass"
+version = "1.5.0"
+[results.sha256]
+Gemfile = "abf623fc500fee425ca3877659c9710cc9c5d6dbf7364a38828782a5c6059a19"
+"Gemfile.lock" = "fe83a8574f3ac989f89b91c7a5fd1bffcf6e66fbc5b60b707a4f5e648f0f0a70"
+"options/test.rb" = "9a87a9a95cf3fa65871cd406c30af99750c4bd647b97f3912313848c5cb18af4"
+[[results]]
+environment = "wasmtime-b"
+gem = "thor"
+result = "pass"
+version = "1.5.0"
+[results.sha256]
+Gemfile = "abf623fc500fee425ca3877659c9710cc9c5d6dbf7364a38828782a5c6059a19"
+"Gemfile.lock" = "fe83a8574f3ac989f89b91c7a5fd1bffcf6e66fbc5b60b707a4f5e648f0f0a70"
+"options/test.rb" = "9a87a9a95cf3fa65871cd406c30af99750c4bd647b97f3912313848c5cb18af4"

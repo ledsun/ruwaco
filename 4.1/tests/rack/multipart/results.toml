@@ -1,7 +1,7 @@
 [[results]]
 environment = "chromium-b"
 gem = "rack"
-reason = "Rack uses Tempfile for uploaded files, but Dir.tmpdir cannot find a writable temporary directory in this environment."
+reason = "Rack uses Tempfile for uploaded files, but Dir.tmpdir cannot find a writable temporary directory in this environment. See multipart_memory for a StringIO-based workaround."
 result = "fail"
 version = "3.2.9"
 [results.sha256]
@@ -11,7 +11,7 @@ Gemfile = "85714fdf4e01ef9a6bf6c6330f06ebe76a919000fff700b02986fb5eef76a12c"
 [[results]]
 environment = "wasmtime-b"
 gem = "rack"
-reason = "Rack uses Tempfile for uploaded files, but Dir.tmpdir cannot find a writable temporary directory in this environment."
+reason = "Rack uses Tempfile for uploaded files, but Dir.tmpdir cannot find a writable temporary directory in this environment. See multipart_memory for a StringIO-based workaround."
 result = "fail"
 version = "3.2.9"
 [results.sha256]
