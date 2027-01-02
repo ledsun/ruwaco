@@ -19,6 +19,7 @@ cat > Gemfile <<'GEMS'
 source "https://rubygems.org"
 gem "bigdecimal", "= 4.1.4"
 gem "activesupport", "= 8.1.4.1"
+gem "rexml", "= 3.5.3"
 gem "ruby_wasm", "= 2.11.3"
 gem "logger", "= 1.7.0"
 GEMS

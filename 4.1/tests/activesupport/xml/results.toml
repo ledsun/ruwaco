@@ -1,0 +1,22 @@
+[[results]]
+build = "xml/build.sh"
+environment = "chromium-b"
+gem = "activesupport"
+result = "need-build"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "1ddd35fe5b03290d490a17f5c80e9a13b055e6fcee147e1cf0b8fa54030f73b4"
+"Gemfile.lock" = "399a1bad22813085338cf0c3dbabf914411838b3cfa3e3869c9777a259501d0d"
+"xml/build.sh" = "9d3b781f9e9537116da473db903676b12306c2f46930e7a7cd3ccd7fddda5db3"
+"xml/test.rb" = "cee35407ff663d1670a8eefa0e3b59313abc2703115a8986985315ccc0226f0a"
+[[results]]
+build = "xml/build.sh"
+environment = "wasmtime-b"
+gem = "activesupport"
+result = "need-build"
+version = "8.1.4.1"
+[results.sha256]
+Gemfile = "1ddd35fe5b03290d490a17f5c80e9a13b055e6fcee147e1cf0b8fa54030f73b4"
+"Gemfile.lock" = "399a1bad22813085338cf0c3dbabf914411838b3cfa3e3869c9777a259501d0d"
+"xml/build.sh" = "9d3b781f9e9537116da473db903676b12306c2f46930e7a7cd3ccd7fddda5db3"
+"xml/test.rb" = "cee35407ff663d1670a8eefa0e3b59313abc2703115a8986985315ccc0226f0a"

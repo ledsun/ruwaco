@@ -1,3 +1,6 @@
 source "https://rubygems.org"
 
 gem "activesupport"
+
+# Hash.from_xml uses the optional REXML backend.
+gem "rexml", group: :support

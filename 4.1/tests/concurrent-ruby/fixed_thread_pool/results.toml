@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+gem = "concurrent-ruby"
+reason = "FixedThreadPool#post starts a worker with Thread.new, which raises NotImplementedError on this WASI runtime."
+result = "fail"
+version = "1.3.8"
+[results.sha256]
+Gemfile = "3cf94cc4a69f2c4e92bf2de2e5c64dc3472573a8635771dd10d43c055da7b2da"
+"Gemfile.lock" = "4069db9fd77370ef3b6c29fa176671af2c48bd11e21e2741e4667937deef7e51"
+"fixed_thread_pool/test.rb" = "1b7fbade125e136149ec87b7cf9db1dbc37e32b5af0b4709ca2505391190d0ca"
+[[results]]
+environment = "wasmtime-b"
+gem = "concurrent-ruby"
+reason = "FixedThreadPool#post starts a worker with Thread.new, which raises NotImplementedError on this WASI runtime."
+result = "fail"
+version = "1.3.8"
+[results.sha256]
+Gemfile = "3cf94cc4a69f2c4e92bf2de2e5c64dc3472573a8635771dd10d43c055da7b2da"
+"Gemfile.lock" = "4069db9fd77370ef3b6c29fa176671af2c48bd11e21e2741e4667937deef7e51"
+"fixed_thread_pool/test.rb" = "1b7fbade125e136149ec87b7cf9db1dbc37e32b5af0b4709ca2505391190d0ca"
