@@ -3,7 +3,7 @@ require "fileutils"
 require_relative "../scripts/generate_csv"
 
 Dir.mktmpdir do |root|
-  header = "gem,version,environment,feature,result\n"
+  header = "environment,gem,version,feature,result\n"
   raise unless Results.generate(root) == header
 
   dir = "#{root}/tests/demo"
@@ -16,9 +16,9 @@ Dir.mktmpdir do |root|
   File.write("#{dir}/require_all/results.toml", TomlRB.dump("results" => [rows.last.merge("result" => "pass")]))
   File.write("#{dir}/results.toml", TomlRB.dump("results" => rows))
   expected = header + <<~CSV
-    demo,1,"例, ""a""",,fail
-    demo,1,"例, ""a""",require_all,pass
-    demo,1,"例, ""b""",,fail
+    "例, ""a""",demo,1,,fail
+    "例, ""a""",demo,1,require_all,pass
+    "例, ""b""",demo,1,,fail
   CSV
   2.times { raise unless Results.generate(root) == expected }
 end

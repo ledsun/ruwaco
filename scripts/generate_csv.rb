@@ -2,7 +2,7 @@ require "csv"
 require "toml-rb"
 
 module Results
-  HEADER = %w[gem version environment feature result].freeze
+  HEADER = %w[environment gem version feature result].freeze
 
   def self.generate(root)
     files = Dir.glob(["*/results.toml", "*/*/results.toml"], base: "#{root}/tests")

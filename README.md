@@ -25,8 +25,8 @@ match the gem name **and version**, then check the test and environment.
 For example, the [kramdown test](4.1/tests/kramdown/test.rb) converts a Markdown
 heading to HTML. Its result says nothing about other input formats.
 
-Each UTF-8 row describes one test file. The columns are `gem`, `version`,
-`environment`, `feature` and [`result`](#result-values).
+Each UTF-8 row describes one test file. The columns are `environment`, `gem`,
+`version`, `feature` and [`result`](#result-values).
 
 The feature is the directory name in `<feature>/test.rb`. A blank feature
 identifies the gem’s root `test.rb`
