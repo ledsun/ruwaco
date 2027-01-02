@@ -92,7 +92,13 @@ i18n,1.15.2,wasmtime-b,localize,pass
 json,3.3.2,chromium-b,,builtin
 json,3.3.2,wasmtime-b,,builtin
 kramdown,2.6.1,chromium-b,,pass
+kramdown,2.6.1,chromium-b,footnote,pass
+kramdown,2.6.1,chromium-b,syntax_highlighter,pack-exclude
+kramdown,2.6.1,chromium-b,table,pass
 kramdown,2.6.1,wasmtime-b,,pass
+kramdown,2.6.1,wasmtime-b,footnote,pass
+kramdown,2.6.1,wasmtime-b,syntax_highlighter,pack-exclude
+kramdown,2.6.1,wasmtime-b,table,pass
 liquid,5.14.1,chromium-b,,need-build
 liquid,5.14.1,chromium-b,math_filters,need-build
 liquid,5.14.1,chromium-b,render_partial,need-build

@@ -1,0 +1,26 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    kramdown (2.6.1)
+      rexml (>= 3.4.4)
+    rexml (3.5.3)
+    rouge (5.1.0)
+      strscan (~> 3.1)
+    strscan (3.2.1)
+
+PLATFORMS
+  ruby
+  x86_64-linux
+
+DEPENDENCIES
+  kramdown
+  rouge
+
+CHECKSUMS
+  kramdown (2.6.1) sha256=fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641
+  rexml (3.5.3) sha256=ba00c7031849b0b8a9f5d950da713c806fef2aee7e74e8f44f1320d9b261d510
+  rouge (5.1.0) sha256=b77c632842ab7f5147940212f0345808cccfbce864fd5b631d7d12a35ac85452
+  strscan (3.2.1) sha256=4cc1ca69281dbf5d2c217ae3398757e6e9b85dc454dd123cbe06323d07d58895
+
+BUNDLED WITH
+  4.1.4

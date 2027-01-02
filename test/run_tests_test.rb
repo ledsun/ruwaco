@@ -178,4 +178,21 @@ Dir.mktmpdir do |dir|
   raise if first["sha256"] == fingerprint(dir, "first/test.rb")
   raise unless baseline == fingerprint(dir)
 end
+Dir.mktmpdir do |dir|
+  FileUtils.mkdir_p("#{dir}/highlight")
+  %w[Gemfile Gemfile.lock test.rb highlight/test.rb].each { |file| File.write("#{dir}/#{file}", file) }
+  test = "highlight/test.rb"
+  baseline = fingerprint(dir)
+  raise unless test_gemfile(dir, test) == "Gemfile"
+  %w[highlight/Gemfile highlight/Gemfile.lock].each { |file| File.write("#{dir}/#{file}", file) }
+  raise unless test_gemfile(dir, test) == "highlight/Gemfile"
+  local = fingerprint(dir, test)
+  raise unless local.keys.sort == %w[highlight/Gemfile highlight/Gemfile.lock highlight/test.rb]
+  File.write("#{dir}/highlight/Gemfile.lock", "changed")
+  updated = fingerprint(dir, test)
+  raise if updated == local
+  raise unless fingerprint(dir) == baseline
+  File.write("#{dir}/Gemfile.lock", "changed")
+  raise unless fingerprint(dir, test) == updated
+end
 puts "Runner tests passed"

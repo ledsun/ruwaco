@@ -28,8 +28,15 @@ shared Gemfile and lockfile.
 
 The CSV uses the directory name as `feature` and leaves it blank for the
 root `test.rb`. Each test directory contains its own generated `results.toml`.
-The runner shares the gem's Gemfile and lockfile across features. A custom
-`build.sh` belongs beside the `test.rb` it verifies.
+Features share the gem's Gemfile and lockfile by default. If a feature needs
+an optional dependency on both native Ruby and Wasm, put a self-contained
+`Gemfile` and `Gemfile.lock` beside its `test.rb`. Declare the same target gem
+and add the optional dependency to the support group. See
+[Kramdown syntax highlighting](4.1/tests/kramdown/syntax_highlighter/Gemfile).
+The runner installs this bundle separately. Use `include/Gemfile` for a
+Wasm-only retry.
+
+A custom `build.sh` belongs beside the `test.rb` it verifies.
 For custom builds, pin `gem "ruby_wasm", "= 2.11.3"` in the build Gemfile.
 
 Exercise a representative operation and check the output.

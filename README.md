@@ -34,7 +34,10 @@ and covers only the operations in that file. For example, Active Support has
 separate tests for [inflector](4.1/tests/activesupport/inflector/test.rb) and
 [require_all](4.1/tests/activesupport/require_all/test.rb). The latter checks
 `require "active_support/all"` and a string conversion. Each file runs in a
-fresh native process and a fresh Wasm instance, sharing the gem's lockfile.
+fresh native process and a fresh Wasm instance. Tests use the gem's Gemfile
+and lockfile by default. A feature can supply its own pair, as in
+[Kramdown syntax highlighting](4.1/tests/kramdown/syntax_highlighter/Gemfile),
+which adds Rouge only for that test.
 There is no aggregate result for a gem.
 
 - [4.1/environments.toml](4.1/environments.toml) pins each runtime and its SHA-256 digest.
@@ -86,7 +89,7 @@ After a failure with the experiment bundle, the runner first retries if it conta
 `.so` files. It runs `rbwasm pack --exclude '**/*.so'` from `ruby_wasm` 2.11.3
 and tests the resulting Wasm without mounting the original gem directory.
 The bundle goes under `/bundle` on Wasmtime and `/gems` on Chromium because
-the npm binary already embeds `/bundle`. Tests for the same gem reuse the
+the npm binary already embeds `/bundle`. Tests using the same Gemfile reuse the
 packed module within each environment.
 A successful retry takes precedence over a verified custom build.
 For example, [parser](4.1/tests/parser/test.rb) and [racc](4.1/tests/racc/test.rb)

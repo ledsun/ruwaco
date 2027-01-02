@@ -89,8 +89,14 @@ def test_path(test, file)
   test.delete_suffix("test.rb") + file
 end
 
+def test_gemfile(dir, test)
+  local = test_path(test, "Gemfile")
+  File.file?(File.join(dir, local)) ? local : "Gemfile"
+end
+
 def fingerprint(dir, test = "test.rb")
-  files = ["Gemfile", "Gemfile.lock", test]
+  gemfile = test_gemfile(dir, test)
+  files = [gemfile, "#{gemfile}.lock", test]
   extra = test_path(test, "include/Gemfile")
   if File.file?("#{dir}/#{extra}")
     files << extra
@@ -203,8 +209,14 @@ end
 def run(name, id, config, temp, defaults)
   abort "Invalid gem name" unless name.match?(/\A[\w-][\w.-]*\z/)
   dir = "#{ROOT}/#{MINOR}/tests/#{name}"
-  gems = "#{WORK}/#{name}"
-  bundle = install_bundle(dir, gems)
+  test_files(dir).group_by { |test| test_gemfile(dir, test) }.each do |gemfile, tests|
+    run_bundle(name, id, config, temp, defaults, dir, gemfile, tests)
+  end
+end
+
+def run_bundle(name, id, config, temp, defaults, dir, gemfile, tests)
+  gems = gemfile == "Gemfile" ? "#{WORK}/#{name}" : "#{WORK}/features/#{name}/#{File.dirname(gemfile)}"
+  bundle = install_bundle(dir, gems, gemfile)
   version, target, paths, original, direct = bundle_specs(bundle, name)
   # Exercise the target installation itself for the minitest experiment.
   if name == "minitest" && version != config.fetch("minitest")
@@ -214,7 +226,7 @@ def run(name, id, config, temp, defaults)
   includes = load_paths(config, gems, paths)
   builtin = builtin_candidate?(defaults, name, version)
   packed = nil
-  test_files(dir).each do |test|
+  tests.each do |test|
     puts "== #{name}/#{test}"
     inputs = fingerprint(dir, test)
     bundle.call("native", "exec", "ruby", "-I#{framework}", "#{ROOT}/scripts/runner.rb", "./#{test}")

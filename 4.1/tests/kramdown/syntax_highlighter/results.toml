@@ -1,0 +1,20 @@
+[[results]]
+environment = "chromium-b"
+exclude = ["**/*.so"]
+gem = "kramdown"
+result = "pack-exclude"
+version = "2.6.1"
+[results.sha256]
+"syntax_highlighter/Gemfile" = "f2e1c0256f60effdd6657b5084c8c1f7cdc2618b7cf46be23260158b2ce4150c"
+"syntax_highlighter/Gemfile.lock" = "39f6c5d98a862c59ee44361a3ed9c4c02344e59f64eeea5a6892e8a4f6993d77"
+"syntax_highlighter/test.rb" = "86c48bf97fbad5c4384df802183ce7645fcc279b69f4578328a48e74b32c6be4"
+[[results]]
+environment = "wasmtime-b"
+exclude = ["**/*.so"]
+gem = "kramdown"
+result = "pack-exclude"
+version = "2.6.1"
+[results.sha256]
+"syntax_highlighter/Gemfile" = "f2e1c0256f60effdd6657b5084c8c1f7cdc2618b7cf46be23260158b2ce4150c"
+"syntax_highlighter/Gemfile.lock" = "39f6c5d98a862c59ee44361a3ed9c4c02344e59f64eeea5a6892e8a4f6993d77"
+"syntax_highlighter/test.rb" = "86c48bf97fbad5c4384df802183ce7645fcc279b69f4578328a48e74b32c6be4"

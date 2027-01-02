@@ -1,0 +1,18 @@
+[[results]]
+environment = "chromium-b"
+gem = "kramdown"
+result = "pass"
+version = "2.6.1"
+[results.sha256]
+Gemfile = "48589d6adcd72574098059226bfa9acb0495c3cf2fd978f2067c46556a57b7bb"
+"Gemfile.lock" = "018df73f7549eae268fa4529bacda0a4fd43a1b27ac3bf946a71b88621196c6a"
+"footnote/test.rb" = "a895f1accbc2d90199e45c1477eb1e36dcc2ed7ee8f415f6f447875c8922508d"
+[[results]]
+environment = "wasmtime-b"
+gem = "kramdown"
+result = "pass"
+version = "2.6.1"
+[results.sha256]
+Gemfile = "48589d6adcd72574098059226bfa9acb0495c3cf2fd978f2067c46556a57b7bb"
+"Gemfile.lock" = "018df73f7549eae268fa4529bacda0a4fd43a1b27ac3bf946a71b88621196c6a"
+"footnote/test.rb" = "a895f1accbc2d90199e45c1477eb1e36dcc2ed7ee8f415f6f447875c8922508d"
